@@ -1,0 +1,15 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "companies": "Entreprises",
+    "jobs": "Emplois",
+    "qualiopi": "Qualiopi V10",
+    "contact": "Contact",
+    "admin": "Back-office"
+  },
+  "hero": {
+    "badge": "QA Logicielle & Audit Qualiopi V10",
+    "title": "L'excellence qualité pour vos projets IT et vos organismes de formation",
+    "subtitle": "Renfort d'experts QA/Test pour vos équipes produit, missions ciblées pour consultants, et accompagnement Qualiopi V10 avec relevé gratuit sous 48 h."
+  }
+}

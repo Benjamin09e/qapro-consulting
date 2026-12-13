@@ -1,0 +1,15 @@
+{
+  "nav": {
+    "home": "Home",
+    "companies": "Companies",
+    "jobs": "Jobs",
+    "qualiopi": "Qualiopi V10",
+    "contact": "Contact",
+    "admin": "Admin"
+  },
+  "hero": {
+    "badge": "Software QA & Qualiopi V10 Audit",
+    "title": "Quality excellence for your IT projects and training organizations",
+    "subtitle": "Senior QA/Test staffing for product teams, curated missions for consultants, and Qualiopi V10 readiness with a free 48-hour website review."
+  }
+}
