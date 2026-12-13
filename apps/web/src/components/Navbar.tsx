@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
 import { Menu, Moon, Sun, X, ShieldCheck } from 'lucide-react';
@@ -18,7 +18,6 @@ const NAV_ITEMS = [
 export function Navbar({ locale = 'fr' }: { locale?: string }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
-  const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
@@ -28,7 +27,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
   const toggleLocale = () => {
     const next = locale === 'fr' ? 'en' : 'fr';
     document.cookie = `locale=${next}; path=/; max-age=31536000`;
-    router.refresh();
+    window.location.reload();
   };
 
   return (
