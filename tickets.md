@@ -60,5 +60,5 @@ Ce document recense l'ensemble des tickets de réalisation pour la plateforme **
 | :--- | :--- | :--- | :--- | :--- |
 | **QA-01** | Tests unitaires & d'intégration API | Écriture et exécution des tests avec Vitest et Supertest sur les schémas Zod, modèles et routes Express. | 🚧 En cours (60%) | Vitest, Supertest, TypeScript |
 | **QA-02** | Tests End-to-End (E2E) Frontend | Scénarios E2E (parcours candidat, demande entreprise, auto-évaluation Qualiopi, login admin). | 📋 À faire (0%) | Playwright, E2E Testing |
-| **QA-03** | Audit de sécurité & Performance | Vérification des headers HTTP, rate limiting, validation des uploads, scores Lighthouse et accessibilité (RGAA/WCAG). | 📋 À faire (0%) | Sécurité Web, Lighthouse, Accessibilité |
+| **QA-03** | Audit de sécurité & Performance | Vérification des headers HTTP, rate limiting, validation des uploads, scores Lighthouse et accessibilité (RGAA/WCAG). | ✅ Terminé (100%) | Sécurité Web, Lighthouse, Accessibilité |
 | **OPS-01** | Déploiement Production & Monitoring | Configuration des variables d'environnement de production, hébergement (`web` + `api` + MongoDB Atlas) et monitoring des logs. | 📋 À faire (0%) | Docker / Cloud, MongoDB Atlas, DevOps |
