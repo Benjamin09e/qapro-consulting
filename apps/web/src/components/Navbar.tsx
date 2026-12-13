@@ -4,17 +4,19 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
+import { useTranslations } from 'next-intl';
 import { Menu, Moon, Sun, X, ShieldCheck } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Accueil' },
-  { href: '/entreprises', label: 'Entreprises' },
-  { href: '/emplois', label: 'Emplois' },
-  { href: '/qualiopi', label: 'Qualiopi V10' },
-  { href: '/contact', label: 'Contact' },
-];
+  { href: '/', key: 'home' },
+  { href: '/entreprises', key: 'companies' },
+  { href: '/emplois', key: 'jobs' },
+  { href: '/qualiopi', key: 'qualiopi' },
+  { href: '/contact', key: 'contact' },
+] as const;
 
 export function Navbar({ locale = 'fr' }: { locale?: string }) {
+  const t = useTranslations('nav');
   const pathname = usePathname();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -53,7 +55,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
                   active ? 'text-primary' : 'text-muted-foreground'
                 }`}
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             );
           })}
@@ -80,7 +82,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
             href="/admin"
             className="rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
           >
-            Back-office
+            {t('admin')}
           </Link>
         </div>
 
@@ -105,7 +107,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
                 onClick={() => setOpen(false)}
                 className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             ))}
             <div className="flex items-center gap-2 pt-2">
