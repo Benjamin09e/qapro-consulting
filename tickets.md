@@ -19,7 +19,7 @@ Ce document recense l'ensemble des tickets de réalisation pour la plateforme **
 | **INFRA-02** | Configuration partagée (`packages/config`) | Mise en place des configurations partagées ESLint, TypeScript (`tsconfig.json`) et Prettier (`.prettierrc.json`). | ✅ Terminé (100%) | TypeScript, ESLint, Prettier |
 | **INFRA-03** | Package partagé (`packages/shared`) | Définition des constantes métier, schémas de validation Zod, des 33 indicateurs Qualiopi V10 et des utilitaires communs. | ✅ Terminé (100%) | TypeScript, Zod |
 | **INFRA-04** | Bibliothèque UI partagée (`packages/ui`) | Création des composants React réutilisables entre les applications du monorepo. | ✅ Terminé (100%) | React, TypeScript, Tailwind CSS |
-| **INFRA-05** | Pipeline CI/CD GitHub Actions | Automatisation du lint, typecheck, tests et build sur chaque PR/push dans `.github/workflows`. | 🚧 En cours (50%) | GitHub Actions, CI/CD, YAML |
+| **INFRA-05** | Pipeline CI/CD GitHub Actions | Automatisation du lint, typecheck, tests et build sur chaque PR/push dans `.github/workflows`. | ✅ Terminé (100%) | GitHub Actions, CI/CD, YAML |
 
 ---
 
@@ -58,7 +58,7 @@ Ce document recense l'ensemble des tickets de réalisation pour la plateforme **
 
 | ID | Titre | Description | Avancement | Skills |
 | :--- | :--- | :--- | :--- | :--- |
-| **QA-01** | Tests unitaires & d'intégration API | Écriture et exécution des tests avec Vitest et Supertest sur les schémas Zod, modèles et routes Express. | 🚧 En cours (60%) | Vitest, Supertest, TypeScript |
+| **QA-01** | Tests unitaires & d'intégration API | Écriture et exécution des tests avec Vitest et Supertest sur les schémas Zod, modèles et routes Express. | ✅ Terminé (100%) | Vitest, Supertest, TypeScript |
 | **QA-02** | Tests End-to-End (E2E) Frontend | Scénarios E2E (parcours candidat, demande entreprise, auto-évaluation Qualiopi, login admin). | 📋 À faire (0%) | Playwright, E2E Testing |
 | **QA-03** | Audit de sécurité & Performance | Vérification des headers HTTP, rate limiting, validation des uploads, scores Lighthouse et accessibilité (RGAA/WCAG). | 📋 À faire (0%) | Sécurité Web, Lighthouse, Accessibilité |
 | **OPS-01** | Déploiement Production & Monitoring | Configuration des variables d'environnement de production, hébergement (`web` + `api` + MongoDB Atlas) et monitoring des logs. | 📋 À faire (0%) | Docker / Cloud, MongoDB Atlas, DevOps |
