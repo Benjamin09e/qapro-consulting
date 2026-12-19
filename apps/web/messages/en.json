@@ -352,7 +352,7 @@
       "messagesNew": "Unread messages"
     },
     "rgpdPurge": {
-      "title": "GDPR Compliance — Expired data purge",
+      "title": "GDPR Compliance: Expired data purge",
       "description": "Deletes resumes/profiles > 24 months, leads/reviews > 36 months, and messages > 12 months.",
       "button": "Run GDPR purge",
       "running": "Purging…",

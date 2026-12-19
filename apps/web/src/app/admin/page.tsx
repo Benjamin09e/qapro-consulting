@@ -64,6 +64,13 @@ export default function AdminPage() {
   const [email, setEmail] = React.useState('admin@qapro-consulting.fr');
   const [password, setPassword] = React.useState('');
   const [tab, setTab] = React.useState<AdminTab>('dashboard');
+  const [searchQuery, setSearchQuery] = React.useState('');
+
+  const matchesSearch = (values: Array<string | undefined | null>) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return values.some((v) => v?.toLowerCase().includes(q));
+  };
 
   const [dashboard, setDashboard] = React.useState<DashboardData | null>(null);
   const [jobs, setJobs] = React.useState<JobDTO[]>([]);
@@ -444,6 +451,21 @@ export default function AdminPage() {
         />
 
         <div className="min-w-0 flex-1 space-y-6">
+          {tab !== 'dashboard' && (
+            <div className="flex items-center gap-2">
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={locale === 'en' ? 'Filter by keyword (name, email, title...)' : 'Filtrer par mot-clé (nom, e-mail, titre...)'}
+                className="max-w-sm"
+              />
+              {searchQuery && (
+                <Button variant="ghost" size="sm" onClick={() => setSearchQuery('')}>
+                  {locale === 'en' ? 'Clear' : 'Effacer'}
+                </Button>
+              )}
+            </div>
+          )}
           {tab === 'dashboard' && dashboard && (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -522,7 +544,7 @@ export default function AdminPage() {
                   <ul className="mt-2 space-y-1 text-xs">
                     {dashboard.auditsUrgent.map((a) => (
                       <li key={a._id}>
-                        <strong>{a.organizationName}</strong> ({a.websiteUrl}) — {t('dueLabel')}{' '}
+                        <strong>{a.organizationName}</strong> ({a.websiteUrl}) - {t('dueLabel')}{' '}
                         {new Date(a.dueAt).toLocaleString(dateLocale)}
                       </li>
                     ))}
@@ -534,7 +556,9 @@ export default function AdminPage() {
 
       {tab === 'audits' && (
         <div className="space-y-4">
-          {audits.map((a) => {
+          {audits
+            .filter((a) => matchesSearch([a.organizationName, a.websiteUrl, a.email, a.status]))
+            .map((a) => {
             const draftReport = auditReports[a._id] ?? '';
             return (
               <Card key={a._id} className="space-y-3 p-4 text-sm">
@@ -727,7 +751,9 @@ export default function AdminPage() {
           )}
 
           <div className="space-y-3">
-            {jobs.map((j) => (
+            {jobs
+              .filter((j) => matchesSearch([j.title, j.location, j.status, ...(j.skills || [])]))
+              .map((j) => (
               <Card key={j._id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                 <div>
                   <p className="font-bold">{j.title}</p>
@@ -755,7 +781,16 @@ export default function AdminPage() {
 
       {tab === 'applications' && (
         <div className="space-y-3">
-          {applications.map((app) => {
+          {applications
+            .filter((app) =>
+              matchesSearch([
+                app.fullName,
+                app.email,
+                app.status,
+                typeof app.jobId === 'object' ? app.jobId?.title : undefined,
+              ]),
+            )
+            .map((app) => {
             const jobTitle =
               app.jobId && typeof app.jobId === 'object' ? app.jobId.title : app.jobTitle;
             return (
@@ -764,7 +799,7 @@ export default function AdminPage() {
                   <p className="font-bold">
                     {app.fullName}{' '}
                     {jobTitle ? (
-                      <span className="font-normal text-muted-foreground">— {jobTitle}</span>
+                      <span className="font-normal text-muted-foreground">- {jobTitle}</span>
                     ) : null}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -827,13 +862,15 @@ export default function AdminPage() {
               {t('profiles.empty')}
             </Card>
           ) : (
-            profiles.map((p) => (
+            profiles
+              .filter((p) => matchesSearch([p.fullName, p.email, p.role, ...(p.skills || [])]))
+              .map((p) => (
               <Card key={p._id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
                 <div className="space-y-1">
                   <p className="font-bold">
                     {p.fullName}{' '}
                     <span className="font-normal text-muted-foreground">
-                      — {tCommon(`roles.${p.role as QaRole}`)}
+                      - {tCommon(`roles.${p.role as QaRole}`)}
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -882,7 +919,9 @@ export default function AdminPage() {
 
       {tab === 'leads' && (
         <div className="space-y-3">
-          {leads.map((l) => (
+          {leads
+            .filter((l) => matchesSearch([l.companyName, l.contactName, l.email, l.status]))
+            .map((l) => (
             <Card key={l._id} className="space-y-2 p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -919,7 +958,9 @@ export default function AdminPage() {
 
       {tab === 'messages' && (
         <div className="space-y-3">
-          {messages.map((m) => (
+          {messages
+            .filter((m) => matchesSearch([m.fullName, m.email, m.subject, m.profile, m.status]))
+            .map((m) => (
             <Card key={m._id} className="space-y-2 p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>

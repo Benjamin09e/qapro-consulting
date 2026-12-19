@@ -352,7 +352,7 @@
       "messagesNew": "Messages non lus"
     },
     "rgpdPurge": {
-      "title": "Conformité RGPD — Purge des données expirées",
+      "title": "Conformité RGPD : purge des données expirées",
       "description": "Supprime les CV/profils > 24 mois, leads/audits > 36 mois et messages > 12 mois.",
       "button": "Exécuter la purge RGPD",
       "running": "Purge en cours…",

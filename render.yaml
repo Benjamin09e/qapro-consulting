@@ -5,7 +5,7 @@ services:
     region: frankfurt
     plan: free
     rootDir: .
-    buildCommand: corepack enable && corepack prepare pnpm@9.12.3 --activate && pnpm install --frozen-lockfile && pnpm --filter @qapro/api build
+    buildCommand: corepack enable && corepack prepare pnpm@9.12.3 --activate && pnpm install --frozen-lockfile --prod=false && pnpm --filter @qapro/api build
     startCommand: pnpm --filter @qapro/api start
     healthCheckPath: /health
     # Pour conserver les CV uploadés après redémarrage, passez au plan Starter
@@ -22,7 +22,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
-        value: 7d
+        value: 2h
       - key: UPLOAD_DIR
         value: ./uploads
       - key: MONGODB_URI
