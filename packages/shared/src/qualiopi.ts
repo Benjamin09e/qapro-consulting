@@ -366,6 +366,7 @@ export interface CriterionScore {
   title: string;
   score: number; // 0-100
   answered: number;
+  applicable: number;
   total: number;
 }
 
@@ -395,11 +396,12 @@ export function computeSelfAssessmentScore(answers: Record<string, SelfAssessmen
       title: c.title,
       score,
       answered,
+      applicable,
       total: indicators.length,
     };
   });
 
-  const valid = byCriterion.filter((c) => c.answered > 0);
+  const valid = byCriterion.filter((c) => c.applicable > 0);
   const overallScore =
     valid.length > 0
       ? Math.round(valid.reduce((acc, c) => acc + c.score, 0) / valid.length)

@@ -3,13 +3,28 @@ import {
   QUALIOPI_DISCLAIMER,
   QUALIOPI_INDICATORS_SEED,
   QUALIOPI_V10,
+  type QualiopiIndicatorSeed,
 } from '@qapro/shared';
 import { Badge, Card } from '@qapro/ui';
+import { API_URL } from '@/lib/api';
 import {
   IndicatorsExplorer,
   SelfAssessmentWidget,
   SiteAuditForm,
 } from '@/components/QualiopiClient';
+
+export const revalidate = 60;
+
+async function getIndicators(): Promise<QualiopiIndicatorSeed[]> {
+  try {
+    const res = await fetch(`${API_URL}/qualiopi/indicators`, { next: { revalidate: 60 } });
+    if (!res.ok) return QUALIOPI_INDICATORS_SEED;
+    const data = (await res.json()) as QualiopiIndicatorSeed[];
+    return Array.isArray(data) && data.length > 0 ? data : QUALIOPI_INDICATORS_SEED;
+  } catch {
+    return QUALIOPI_INDICATORS_SEED;
+  }
+}
 
 export const metadata: Metadata = {
   title: 'Qualiopi V10 – 33 indicateurs, Auto-évaluation & Relevé 48h',
@@ -17,7 +32,9 @@ export const metadata: Metadata = {
     'Préparez l’audit Qualiopi V10 (1er janvier 2027) : 33 indicateurs, méthode en 3 étapes, auto-évaluation interactive et relevé gratuit de votre site sous 48 h.',
 };
 
-export default function QualiopiPage() {
+export default async function QualiopiPage() {
+  const indicators = await getIndicators();
+
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header & Regulatory Context */}
@@ -63,17 +80,17 @@ export default function QualiopiPage() {
 
       {/* 33 Indicators */}
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold">Les 33 indicateurs Qualiopi V10</h2>
-        <IndicatorsExplorer indicators={QUALIOPI_INDICATORS_SEED} />
+        <h2 className="text-2xl font-bold">Les {indicators.length} indicateurs Qualiopi V10</h2>
+        <IndicatorsExplorer indicators={indicators} />
       </section>
 
       {/* Interactive Self-Assessment */}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Auto-évaluation interactive</h2>
         <p className="text-sm text-muted-foreground">
-          Évaluez votre niveau de préparation par critère et obtenez un score immédiat.
+          Évaluez votre niveau de préparation par critère sur l’ensemble des {indicators.length} indicateurs et obtenez un score immédiat.
         </p>
-        <SelfAssessmentWidget />
+        <SelfAssessmentWidget indicators={indicators} />
       </section>
 
       {/* Free 48h Site Review */}

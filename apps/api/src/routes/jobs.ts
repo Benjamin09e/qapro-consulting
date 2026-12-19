@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import {
   applicationCreateSchema,
+  escapeRegex,
   jobFilterSchema,
 } from '@qapro/shared';
 import { ApplicationModel, JobModel } from '../models';
 import { AppError } from '../middleware/errorHandler';
-import { uploadCv } from '../middleware/upload';
+import { uploadCv, verifyPdfMagicBytes } from '../middleware/upload';
 import { validateQuery } from '../middleware/validate';
 import { verifyAntiSpam } from '../middleware/turnstile';
 import { sendMail } from '../services/mailer';
@@ -21,8 +22,8 @@ jobsRouter.get('/', validateQuery(jobFilterSchema), async (req, res, next) => {
     const filter: Record<string, unknown> = { status: 'published' };
     if (duration) filter.duration = duration;
     if (mode) filter.mode = mode;
-    if (skill) filter.skills = { $in: [new RegExp(skill, 'i')] };
-    if (location) filter.location = new RegExp(location, 'i');
+    if (skill) filter.skills = { $in: [new RegExp(escapeRegex(skill), 'i')] };
+    if (location) filter.location = new RegExp(escapeRegex(location), 'i');
     if (tjmMin != null) filter.tjmMax = { $gte: tjmMin };
     if (tjmMax != null) filter.tjmMin = { $lte: tjmMax };
     if (q) filter.$text = { $search: q };
@@ -58,11 +59,12 @@ jobsRouter.get('/:slug', async (req, res, next) => {
 jobsRouter.post(
   '/:id/applications',
   uploadCv.single('cv'),
+  verifyPdfMagicBytes,
   verifyAntiSpam,
   async (req, res, next) => {
     try {
-      const job = await JobModel.findById(req.params.id).lean();
-      if (!job) throw new AppError(404, 'Offre introuvable');
+      const job = await JobModel.findOne({ _id: req.params.id, status: 'published' }).lean();
+      if (!job) throw new AppError(404, 'Offre introuvable ou clôturée');
       if (!req.file) throw new AppError(400, 'Le CV au format PDF est obligatoire');
 
       const parsed = applicationCreateSchema.parse({

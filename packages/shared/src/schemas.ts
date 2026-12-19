@@ -11,6 +11,23 @@ import {
   SITE_AUDIT_STATUSES,
 } from './constants';
 
+const httpUrlSchema = z
+  .string()
+  .url('URL invalide (ex: https://...)')
+  .refine((value) => {
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === 'http:' || protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Seules les URL http:// ou https:// sont acceptées');
+
+const optionalTjmSchema = z.preprocess(
+  (value) => (value === '' || value === null || value === undefined ? undefined : value),
+  z.coerce.number().int().min(150).max(3000).optional(),
+);
+
 /** Shared anti-spam & RGPD consent fields for public forms. */
 export const antiSpamSchema = z.object({
   website: z.string().max(0, 'Spam detected').optional().default(''), // honeypot
@@ -24,7 +41,7 @@ export const rgpdConsentSchema = z.object({
 });
 
 /** Jobs */
-export const jobCreateSchema = z.object({
+const jobBaseSchema = z.object({
   title: z.string().min(3, 'Titre requis (min 3 caractères)').max(140),
   slug: z.string().min(3).max(160).optional(),
   description: z.string().min(20, 'Description requise (min 20 caractères)'),
@@ -38,7 +55,20 @@ export const jobCreateSchema = z.object({
   status: z.enum(JOB_STATUSES).default('published'),
 });
 
-export const jobUpdateSchema = jobCreateSchema.partial();
+export const jobCreateSchema = jobBaseSchema.refine((data) => data.tjmMax >= data.tjmMin, {
+  message: 'Le TJM maximum doit être supérieur ou égal au TJM minimum',
+  path: ['tjmMax'],
+});
+
+export const jobUpdateSchema = jobBaseSchema
+  .partial()
+  .refine(
+    (data) => data.tjmMin == null || data.tjmMax == null || data.tjmMax >= data.tjmMin,
+    {
+      message: 'Le TJM maximum doit être supérieur ou égal au TJM minimum',
+      path: ['tjmMax'],
+    },
+  );
 
 export const jobFilterSchema = z.object({
   q: z.string().optional(),
@@ -58,8 +88,8 @@ export const applicationCreateSchema = z
     fullName: z.string().min(2, 'Nom complet requis').max(120),
     email: z.string().email('Adresse e-mail invalide'),
     phone: z.string().max(30).optional(),
-    linkedinUrl: z.string().url('URL LinkedIn invalide').optional().or(z.literal('')),
-    tjmExpected: z.coerce.number().int().min(150).max(3000).optional(),
+    linkedinUrl: httpUrlSchema.optional().or(z.literal('')),
+    tjmExpected: optionalTjmSchema,
     availability: z.string().max(100).optional(),
     message: z.string().max(2000).optional(),
   })
@@ -78,11 +108,11 @@ export const profileCreateSchema = z
     phone: z.string().max(30).optional(),
     role: z.enum(QA_ROLES),
     skills: z.array(z.string().min(1)).min(1, 'Sélectionnez au moins une compétence'),
-    tjmExpected: z.coerce.number().int().min(150).max(3000).optional(),
+    tjmExpected: optionalTjmSchema,
     location: z.string().min(2, 'Localisation requise').max(100),
     mode: z.enum(JOB_MODES),
     availability: z.string().max(100).optional(),
-    linkedinUrl: z.string().url('URL LinkedIn invalide').optional().or(z.literal('')),
+    linkedinUrl: httpUrlSchema.optional().or(z.literal('')),
     summary: z.string().max(2000).optional(),
   })
   .merge(antiSpamSchema)
@@ -114,7 +144,7 @@ export const leadStatusSchema = z.object({
 export const siteAuditCreateSchema = z
   .object({
     organizationName: z.string().min(2, 'Nom de l’organisme / CFA requis').max(160),
-    websiteUrl: z.string().url('URL du site invalide (ex: https://...)'),
+    websiteUrl: httpUrlSchema,
     email: z.string().email('Adresse e-mail invalide'),
     phone: z.string().max(30).optional(),
     notes: z.string().max(1500).optional(),

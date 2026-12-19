@@ -14,8 +14,15 @@ export function computeSiteAuditDueDate(from: Date = new Date()): Date {
   return new Date(from.getTime() + SITE_AUDIT_SLA_HOURS * 60 * 60 * 1000);
 }
 
+export function escapeRegex(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export function escapeCsvCell(value: unknown): string {
-  const str = value == null ? '' : String(value);
+  let str = value == null ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

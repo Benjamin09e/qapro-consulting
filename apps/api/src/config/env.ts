@@ -20,4 +20,18 @@ const envSchema = z.object({
   ADMIN_SEED_PASSWORD: z.string().min(8).default('ChangeMe123!'),
 });
 
+const DEFAULT_JWT_SECRETS = new Set([
+  'dev-jwt-secret-change-in-production-123456',
+  'change-me-in-production-min-32-chars',
+]);
+
 export const env = envSchema.parse(process.env);
+
+if (
+  env.NODE_ENV === 'production' &&
+  (DEFAULT_JWT_SECRETS.has(env.JWT_SECRET) || env.JWT_SECRET.length < 32)
+) {
+  throw new Error(
+    'JWT_SECRET invalide pour la production : définissez un secret aléatoire d’au moins 32 caractères.',
+  );
+}

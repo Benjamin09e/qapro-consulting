@@ -5,7 +5,7 @@ import {
   staffingRequestCreateSchema,
 } from '@qapro/shared';
 import { MessageModel, ProfileModel, StaffingRequestModel } from '../models';
-import { uploadCv } from '../middleware/upload';
+import { uploadCv, verifyPdfMagicBytes } from '../middleware/upload';
 import { verifyAntiSpam } from '../middleware/turnstile';
 import { validateBody } from '../middleware/validate';
 import { sendMail } from '../services/mailer';
@@ -13,7 +13,12 @@ import { env } from '../config/env';
 
 export const publicRouter = Router();
 
-publicRouter.post('/profiles', uploadCv.single('cv'), verifyAntiSpam, async (req, res, next) => {
+publicRouter.post(
+  '/profiles',
+  uploadCv.single('cv'),
+  verifyPdfMagicBytes,
+  verifyAntiSpam,
+  async (req, res, next) => {
   try {
     const rawSkills = req.body.skills;
     const skills = Array.isArray(rawSkills)

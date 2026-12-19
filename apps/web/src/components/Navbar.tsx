@@ -136,7 +136,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
                 onClick={() => setOpen(false)}
                 className="ml-auto rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
               >
-                Back-office
+                {t('admin')}
               </Link>
             </div>
           </div>

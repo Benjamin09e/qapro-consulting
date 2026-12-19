@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import { Router } from 'express';
 import {
   applicationStatusSchema,
@@ -21,6 +22,7 @@ import {
   StaffingRequestModel,
 } from '../models';
 import { requireAdmin } from '../middleware/auth';
+import { uploadDir } from '../middleware/upload';
 import { validateBody } from '../middleware/validate';
 import { AppError } from '../middleware/errorHandler';
 import { sendMail } from '../services/mailer';
@@ -89,8 +91,16 @@ adminRouter.post('/jobs', validateBody(jobCreateSchema), async (req, res, next) 
 
 adminRouter.patch('/jobs/:id', validateBody(jobUpdateSchema), async (req, res, next) => {
   try {
+    const existing = await JobModel.findById(req.params.id).lean();
+    if (!existing) throw new AppError(404, 'Offre introuvable');
+
+    const nextTjmMin = req.body.tjmMin ?? existing.tjmMin;
+    const nextTjmMax = req.body.tjmMax ?? existing.tjmMax;
+    if (nextTjmMax < nextTjmMin) {
+      throw new AppError(400, 'Le TJM maximum doit être supérieur ou égal au TJM minimum');
+    }
+
     const job = await JobModel.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!job) throw new AppError(404, 'Offre introuvable');
     res.json(job);
   } catch (err) {
     next(err);
@@ -137,12 +147,38 @@ adminRouter.patch(
   },
 );
 
+adminRouter.get('/applications/:id/cv', async (req, res, next) => {
+  try {
+    const appDoc = await ApplicationModel.findById(req.params.id).lean();
+    if (!appDoc || !appDoc.cvPath) throw new AppError(404, 'CV introuvable');
+
+    const resolvedPath = path.resolve(appDoc.cvPath);
+    if (!resolvedPath.startsWith(`${uploadDir}${path.sep}`)) {
+      throw new AppError(403, 'Chemin de fichier non autorisé');
+    }
+
+    await fs.access(resolvedPath).catch(() => {
+      throw new AppError(404, 'Fichier CV introuvable sur le serveur');
+    });
+
+    const safeFileName = (appDoc.cvOriginalName || 'cv.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}"`);
+    res.sendFile(resolvedPath);
+  } catch (err) {
+    next(err);
+  }
+});
+
 adminRouter.delete('/applications/:id', async (req, res, next) => {
   try {
     const appDoc = await ApplicationModel.findByIdAndDelete(req.params.id);
     if (!appDoc) throw new AppError(404, 'Candidature introuvable');
     if (appDoc.cvPath) {
-      await fs.unlink(appDoc.cvPath).catch(() => undefined);
+      const resolvedPath = path.resolve(appDoc.cvPath);
+      if (resolvedPath.startsWith(`${uploadDir}${path.sep}`)) {
+        await fs.unlink(resolvedPath).catch(() => undefined);
+      }
     }
     res.json({ deleted: true });
   } catch (err) {

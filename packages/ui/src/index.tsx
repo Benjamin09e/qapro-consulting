@@ -48,3 +48,56 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('animate-pulse rounded-md bg-muted', className)} {...props} />;
 }
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'default' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = 'default', size = 'md', type = 'button', ...props }, ref) => {
+    const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
+      default: 'bg-primary text-primary-foreground hover:opacity-90',
+      secondary: 'bg-secondary text-secondary-foreground hover:opacity-90',
+      outline: 'border border-border bg-background text-foreground hover:bg-muted',
+      ghost: 'text-foreground hover:bg-muted',
+      danger: 'bg-rose-600 text-white hover:bg-rose-700',
+    };
+    const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
+      sm: 'px-3 py-1.5 text-xs',
+      md: 'px-4 py-2 text-sm',
+      lg: 'px-5 py-3 text-sm',
+    };
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn(
+          'inline-flex items-center justify-center rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-50',
+          variants[variant],
+          sizes[size],
+          className,
+        )}
+        {...props}
+      />
+    );
+  },
+);
+Button.displayName = 'Button';
+
+export const Input = React.forwardRef<
+  HTMLInputElement,
+  React.InputHTMLAttributes<HTMLInputElement>
+>(({ className, ...props }, ref) => {
+  return (
+    <input
+      ref={ref}
+      className={cn(
+        'h-10 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50',
+        className,
+      )}
+      {...props}
+    />
+  );
+});
+Input.displayName = 'Input';

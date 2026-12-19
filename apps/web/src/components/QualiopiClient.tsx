@@ -108,9 +108,15 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
   );
 }
 
-export function SelfAssessmentWidget() {
+export function SelfAssessmentWidget({
+  indicators = QUALIOPI_INDICATORS_SEED,
+}: {
+  indicators?: QualiopiIndicatorSeed[];
+}) {
   const [answers, setAnswers] = React.useState<Record<string, SelfAssessmentAnswer>>({});
+  const [activeCriterion, setActiveCriterion] = React.useState<number | 'all'>('all');
   const [saving, setSaving] = React.useState(false);
+  const [organizationName, setOrganizationName] = React.useState('');
   const [email, setEmail] = React.useState('');
 
   const { overallScore, byCriterion } = React.useMemo(
@@ -118,12 +124,24 @@ export function SelfAssessmentWidget() {
     [answers],
   );
 
+  const visibleIndicators =
+    activeCriterion === 'all'
+      ? indicators
+      : indicators.filter((ind) => ind.criterion === activeCriterion);
+
+  const answeredCount = Object.keys(answers).length;
+
   const saveAssessment = async () => {
     setSaving(true);
     try {
       await apiFetch('/qualiopi/self-assessment', {
         method: 'POST',
-        body: JSON.stringify({ email: email || undefined, answers, website: '' }),
+        body: JSON.stringify({
+          organizationName: organizationName.trim() || undefined,
+          email: email.trim() || undefined,
+          answers,
+          website: '',
+        }),
       });
       toast.success(`Auto-évaluation enregistrée (Score global : ${overallScore} %)`);
     } catch (err) {
@@ -138,10 +156,19 @@ export function SelfAssessmentWidget() {
       <Card className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-muted-foreground">Score de préparation estimé</p>
+            <p className="text-sm font-medium text-muted-foreground">
+              Score de préparation estimé ({answeredCount} / {indicators.length} évalués)
+            </p>
             <p className="text-3xl font-extrabold text-primary">{overallScore} %</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={organizationName}
+              onChange={(e) => setOrganizationName(e.target.value)}
+              placeholder="Organisme (optionnel)"
+              className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+            />
             <input
               type="email"
               value={email}
@@ -152,7 +179,7 @@ export function SelfAssessmentWidget() {
             <button
               type="button"
               onClick={saveAssessment}
-              disabled={saving || Object.keys(answers).length === 0}
+              disabled={saving || answeredCount === 0}
               className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
               {saving ? 'Enregistrement…' : 'Enregistrer mon résultat'}
@@ -161,26 +188,65 @@ export function SelfAssessmentWidget() {
         </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {byCriterion.map((c) => (
-            <div key={c.criterion} className="rounded-xl border border-border p-3 text-xs">
-              <div className="flex justify-between font-semibold">
-                <span>Critère {c.criterion}</span>
-                <span className="text-primary">{c.score} %</span>
+          {byCriterion.map((c) => {
+            const isNaOnly = c.answered > 0 && c.applicable === 0;
+            return (
+              <div key={c.criterion} className="rounded-xl border border-border p-3 text-xs">
+                <div className="flex justify-between font-semibold">
+                  <span>
+                    Critère {c.criterion} ({c.answered}/{c.total})
+                  </span>
+                  <span className="text-primary">{isNaOnly ? 'N/A' : `${c.score} %`}</span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{ width: `${isNaOnly ? 0 : c.score}%` }}
+                  />
+                </div>
               </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-primary transition-all" style={{ width: `${c.score}%` }} />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Card>
 
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveCriterion('all')}
+          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+            activeCriterion === 'all'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border'
+          }`}
+        >
+          Tous ({indicators.length})
+        </button>
+        {QUALIOPI_CRITERIA.map((c) => (
+          <button
+            key={c.number}
+            type="button"
+            onClick={() => setActiveCriterion(c.number)}
+            className={`rounded-full border px-3 py-1 text-xs font-medium ${
+              activeCriterion === c.number
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border'
+            }`}
+          >
+            Critère {c.number}
+          </button>
+        ))}
+      </div>
+
       <div className="grid gap-3 md:grid-cols-2">
-        {QUALIOPI_INDICATORS_SEED.slice(0, 10).map((ind) => (
+        {visibleIndicators.map((ind) => (
           <Card key={ind.number} className="flex flex-col justify-between p-4">
-            <p className="text-sm font-semibold">
-              {ind.number}. {ind.title}
-            </p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm font-semibold">
+                {ind.number}. {ind.title}
+              </p>
+              {ind.cfaSpecific && <Badge variant="warning">CFA</Badge>}
+            </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {(
                 [

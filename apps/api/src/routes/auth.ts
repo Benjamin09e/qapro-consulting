@@ -1,6 +1,7 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import rateLimit from 'express-rate-limit';
 import { loginSchema } from '@qapro/shared';
 import { UserModel } from '../models';
 import { env } from '../config/env';
@@ -9,7 +10,18 @@ import { validateBody } from '../middleware/validate';
 
 export const authRouter = Router();
 
-authRouter.post('/login', validateBody(loginSchema), async (req, res, next) => {
+const loginRateLimiter: RequestHandler =
+  env.NODE_ENV === 'test'
+    ? (_req, _res, next) => next()
+    : rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max: 10,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { error: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.' },
+      });
+
+authRouter.post('/login', loginRateLimiter, validateBody(loginSchema), async (req, res, next) => {
   try {
     const { email, password } = req.body;
     const user = await UserModel.findOne({ email: email.toLowerCase() });
