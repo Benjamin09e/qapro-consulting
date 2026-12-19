@@ -50,7 +50,7 @@ export default async function QualiopiPage() {
         <p className="max-w-3xl text-base text-muted-foreground">
           {t('regulatoryContext', { decree: QUALIOPI_V10.decree, order: QUALIOPI_V10.order })}
         </p>
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm font-semibold text-amber-900 dark:text-amber-200">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
           {tCommon('disclaimer')}
         </div>
       </section>

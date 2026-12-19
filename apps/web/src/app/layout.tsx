@@ -27,7 +27,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className="min-h-screen flex flex-col font-sans antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen flex flex-col font-sans antialiased"
+      >
         <Providers locale={locale} messages={messages}>
           <a
             href="#main-content"

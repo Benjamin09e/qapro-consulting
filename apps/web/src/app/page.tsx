@@ -203,10 +203,10 @@ export default async function HomePage() {
 
       {/* Qualiopi Disclaimer */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
-          <ShieldAlert className="h-5 w-5 shrink-0" />
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <ShieldAlert className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
           <span>{tCommon('disclaimer')}</span>
-          <CheckCircle2 className="ml-auto hidden h-5 w-5 shrink-0 sm:block" />
+          <CheckCircle2 className="ml-auto hidden h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300 sm:block" />
         </div>
       </section>
     </div>

@@ -494,8 +494,8 @@ export default function AdminPage() {
           </Card>
 
           {dashboard.auditsUrgent.length > 0 && (
-            <Card className="border-rose-500/40 bg-rose-500/5 p-5">
-              <h2 className="text-sm font-bold text-rose-700 dark:text-rose-300">
+            <Card className="border-rose-300 bg-rose-50 p-5 dark:border-rose-500/40 dark:bg-rose-500/10">
+              <h2 className="text-sm font-bold text-rose-900 dark:text-rose-300">
                 {t('urgentAlert', { count: dashboard.auditsUrgent.length })}
               </h2>
               <ul className="mt-2 space-y-1 text-xs">

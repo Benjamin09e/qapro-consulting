@@ -104,7 +104,7 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
                   ))}
                 </ul>
               </div>
-              <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-xs text-rose-700 dark:text-rose-300">
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                 <strong>{t('watchOut')}</strong> {selected.nonConformityRisks}
               </div>
             </div>

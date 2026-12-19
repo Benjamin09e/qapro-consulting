@@ -1,5 +1,7 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
+import frMessages from '../../messages/fr.json';
+import enMessages from '../../messages/en.json';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
@@ -8,6 +10,6 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    messages: locale === 'en' ? enMessages : frMessages,
   };
 });

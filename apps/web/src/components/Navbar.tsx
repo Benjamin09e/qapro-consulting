@@ -19,7 +19,7 @@ const NAV_ITEMS = [
 export function Navbar({ locale = 'fr' }: { locale?: string }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
 
@@ -27,7 +27,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
 
   const toggleLocale = () => {
     const next = locale === 'fr' ? 'en' : 'fr';
-    document.cookie = `locale=${next}; path=/; max-age=31536000`;
+    document.cookie = `locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
     window.location.reload();
   };
 
@@ -77,11 +77,11 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
           </button>
           <button
             type="button"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
             className="rounded-lg border border-border p-2 hover:bg-muted"
             aria-label={t('ariaTheme')}
           >
-            {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {mounted && resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <Link
             href="/admin"
@@ -125,11 +125,11 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
               </button>
               <button
                 type="button"
-                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
                 className="rounded-lg border border-border p-2"
                 aria-label={t('ariaTheme')}
               >
-                {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {mounted && resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
               <Link
                 href="/admin"
