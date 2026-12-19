@@ -120,3 +120,20 @@ export interface SelfAssessmentDTO {
   byCriterion: CriterionScore[];
   createdAt: string;
 }
+
+export interface ProfileDTO {
+  _id: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  role: string;
+  skills: string[];
+  tjmExpected?: number;
+  location: string;
+  mode: string;
+  availability?: string;
+  linkedinUrl?: string;
+  summary?: string;
+  cvOriginalName?: string;
+  createdAt: string;
+}

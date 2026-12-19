@@ -1,14 +1,26 @@
-import { Router, type RequestHandler } from 'express';
+import { Router, type CookieOptions, type RequestHandler } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
 import { loginSchema } from '@qapro/shared';
 import { UserModel } from '../models';
 import { env } from '../config/env';
+import { ADMIN_COOKIE_NAME, requireAdmin } from '../middleware/auth';
 import { AppError } from '../middleware/errorHandler';
 import { validateBody } from '../middleware/validate';
 
 export const authRouter = Router();
+
+function getAdminCookieOptions(): CookieOptions {
+  const isProd = env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+}
 
 const loginRateLimiter: RequestHandler =
   env.NODE_ENV === 'test'
@@ -36,6 +48,7 @@ authRouter.post('/login', loginRateLimiter, validateBody(loginSchema), async (re
       { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] },
     );
 
+    res.cookie(ADMIN_COOKIE_NAME, token, getAdminCookieOptions());
     res.json({
       token,
       user: { id: user._id, email: user.email, name: user.name, role: user.role },
@@ -43,4 +56,14 @@ authRouter.post('/login', loginRateLimiter, validateBody(loginSchema), async (re
   } catch (err) {
     next(err);
   }
+});
+
+authRouter.get('/me', requireAdmin, (req, res) => {
+  res.json({ user: req.user });
+});
+
+authRouter.post('/logout', (_req, res) => {
+  const { maxAge: _maxAge, ...clearOptions } = getAdminCookieOptions();
+  res.clearCookie(ADMIN_COOKIE_NAME, clearOptions);
+  res.json({ ok: true });
 });

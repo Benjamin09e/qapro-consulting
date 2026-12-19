@@ -163,9 +163,14 @@ export const selfAssessmentCreateSchema = z
   .object({
     organizationName: z.string().max(160).optional(),
     email: z.string().email('Adresse e-mail invalide').optional().or(z.literal('')),
+    rgpdConsent: z.boolean().optional(),
     answers: z.record(z.string(), z.enum(['yes', 'partial', 'no', 'na'])),
   })
-  .merge(antiSpamSchema);
+  .merge(antiSpamSchema)
+  .refine((data) => !data.email || data.rgpdConsent === true, {
+    message: 'Le consentement RGPD est requis si vous renseignez votre e-mail.',
+    path: ['rgpdConsent'],
+  });
 
 /** Contact */
 export const contactCreateSchema = z

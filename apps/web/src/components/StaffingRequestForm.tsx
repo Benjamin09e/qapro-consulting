@@ -16,9 +16,11 @@ import {
   type StaffingRequestCreateInput,
 } from '@qapro/shared';
 import { apiFetch } from '@/lib/api';
+import { TurnstileField } from '@/components/TurnstileField';
 
 export function StaffingRequestForm() {
   const [selectedSkills, setSelectedSkills] = React.useState<string[]>(['Playwright']);
+  const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
   const {
     register,
     handleSubmit,
@@ -53,6 +55,7 @@ export function StaffingRequestForm() {
       toast.success('Votre demande de renfort a bien été enregistrée. Nous vous répondons sous 24 h.');
       reset();
       setSelectedSkills(['Playwright']);
+      setTurnstileResetKey((k) => k + 1);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de l’envoi');
     }
@@ -194,6 +197,11 @@ export function StaffingRequestForm() {
         />
         {errors.context && <p className="mt-1 text-xs text-rose-500">{errors.context.message}</p>}
       </div>
+
+      <TurnstileField
+        onToken={(token) => setValue('turnstileToken', token)}
+        resetKey={turnstileResetKey}
+      />
 
       <label className="flex items-start gap-2 text-xs text-muted-foreground">
         <input type="checkbox" {...register('rgpdConsent')} className="mt-0.5 rounded" />

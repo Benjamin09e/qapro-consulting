@@ -15,6 +15,7 @@ import {
 } from '@qapro/shared';
 import { Badge, Card } from '@qapro/ui';
 import { apiFetch } from '@/lib/api';
+import { TurnstileField } from '@/components/TurnstileField';
 
 export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicatorSeed[] }) {
   const [criterion, setCriterion] = React.useState<number | 'all'>('all');
@@ -118,6 +119,9 @@ export function SelfAssessmentWidget({
   const [saving, setSaving] = React.useState(false);
   const [organizationName, setOrganizationName] = React.useState('');
   const [email, setEmail] = React.useState('');
+  const [rgpdConsent, setRgpdConsent] = React.useState(false);
+  const [turnstileToken, setTurnstileToken] = React.useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
 
   const { overallScore, byCriterion } = React.useMemo(
     () => computeSelfAssessmentScore(answers),
@@ -132,18 +136,27 @@ export function SelfAssessmentWidget({
   const answeredCount = Object.keys(answers).length;
 
   const saveAssessment = async () => {
+    const trimmedEmail = email.trim();
+    if (trimmedEmail && !rgpdConsent) {
+      toast.error('Veuillez accepter le consentement RGPD pour enregistrer votre e-mail.');
+      return;
+    }
     setSaving(true);
     try {
       await apiFetch('/qualiopi/self-assessment', {
         method: 'POST',
         body: JSON.stringify({
           organizationName: organizationName.trim() || undefined,
-          email: email.trim() || undefined,
+          email: trimmedEmail || undefined,
+          rgpdConsent: trimmedEmail ? rgpdConsent : undefined,
+          turnstileToken: turnstileToken || undefined,
           answers,
           website: '',
         }),
       });
       toast.success(`Auto-évaluation enregistrée (Score global : ${overallScore} %)`);
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur d’enregistrement');
     } finally {
@@ -186,6 +199,23 @@ export function SelfAssessmentWidget({
             </button>
           </div>
         </div>
+
+        {email.trim().length > 0 && (
+          <label className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={rgpdConsent}
+              onChange={(e) => setRgpdConsent(e.target.checked)}
+              className="mt-0.5 rounded"
+            />
+            <span>
+              J’accepte le traitement de mon e-mail pour le suivi de mon auto-évaluation Qualiopi
+              V10 (RGPD).
+            </span>
+          </label>
+        )}
+
+        <TurnstileField onToken={setTurnstileToken} resetKey={turnstileResetKey} />
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {byCriterion.map((c) => {
@@ -278,9 +308,11 @@ export function SelfAssessmentWidget({
 }
 
 export function SiteAuditForm() {
+  const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
   const {
     register,
     handleSubmit,
+    setValue,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<SiteAuditCreateInput>({
@@ -296,6 +328,7 @@ export function SiteAuditForm() {
       });
       toast.success('Demande enregistrée ! Vous recevrez votre relevé gratuit sous 48 h.');
       reset();
+      setTurnstileResetKey((k) => k + 1);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la demande');
     }
@@ -340,6 +373,11 @@ export function SiteAuditForm() {
           {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>}
         </div>
       </div>
+
+      <TurnstileField
+        onToken={(token) => setValue('turnstileToken', token)}
+        resetKey={turnstileResetKey}
+      />
 
       <label className="flex items-start gap-2 text-xs text-muted-foreground">
         <input type="checkbox" {...register('rgpdConsent')} className="mt-0.5 rounded" />

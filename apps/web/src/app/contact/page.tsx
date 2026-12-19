@@ -12,11 +12,14 @@ import {
 } from '@qapro/shared';
 import { Card } from '@qapro/ui';
 import { apiFetch } from '@/lib/api';
+import { TurnstileField } from '@/components/TurnstileField';
 
 export default function ContactPage() {
+  const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
   const {
     register,
     handleSubmit,
+    setValue,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactCreateInput>({
@@ -29,6 +32,7 @@ export default function ContactPage() {
       await apiFetch('/contact', { method: 'POST', body: JSON.stringify(data) });
       toast.success('Message envoyé ! Nous vous répondrons rapidement.');
       reset();
+      setTurnstileResetKey((k) => k + 1);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de l’envoi');
     }
@@ -95,6 +99,11 @@ export default function ContactPage() {
             />
             {errors.message && <p className="mt-1 text-xs text-rose-500">{errors.message.message}</p>}
           </div>
+
+          <TurnstileField
+            onToken={(token) => setValue('turnstileToken', token)}
+            resetKey={turnstileResetKey}
+          />
 
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
             <input type="checkbox" {...register('rgpdConsent')} className="mt-0.5 rounded" />

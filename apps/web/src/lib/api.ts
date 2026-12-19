@@ -9,6 +9,7 @@ export async function apiFetch<T>(
   const isFormData = typeof FormData !== 'undefined' && rest.body instanceof FormData;
 
   const res = await fetch(`${API_URL}${path}`, {
+    credentials: 'include',
     ...rest,
     headers: {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),

@@ -3,6 +3,8 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { AppError } from './errorHandler';
 
+export const ADMIN_COOKIE_NAME = 'qapro_admin_token';
+
 export interface AuthUser {
   sub: string;
   email: string;
@@ -18,14 +20,34 @@ declare global {
   }
 }
 
+function readCookie(cookieHeader: string | undefined, name: string): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+}
+
 export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) {
+  let token: string | null = null;
+
+  if (header && header.startsWith('Bearer ')) {
+    token = header.slice('Bearer '.length).trim();
+  } else {
+    token = readCookie(req.headers.cookie, ADMIN_COOKIE_NAME);
+  }
+
+  if (!token) {
     next(new AppError(401, 'Authentification requise'));
     return;
   }
 
-  const token = header.slice('Bearer '.length).trim();
   try {
     const payload = jwt.verify(token, env.JWT_SECRET) as AuthUser;
     if (payload.role !== 'admin') {

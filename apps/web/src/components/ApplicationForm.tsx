@@ -3,19 +3,26 @@
 import * as React from 'react';
 import { toast } from 'sonner';
 import { API_URL } from '@/lib/api';
+import { TurnstileField } from '@/components/TurnstileField';
 
 export function ApplicationForm({ jobId }: { jobId: string }) {
   const [submitting, setSubmitting] = React.useState(false);
+  const [turnstileToken, setTurnstileToken] = React.useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
+    if (turnstileToken) {
+      formData.set('turnstileToken', turnstileToken);
+    }
 
     setSubmitting(true);
     try {
       const res = await fetch(`${API_URL}/jobs/${jobId}/applications`, {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       });
       if (!res.ok) {
@@ -24,6 +31,8 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
       }
       toast.success('Candidature envoyée avec succès !');
       form.reset();
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de l’envoi');
     } finally {
@@ -49,6 +58,26 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
             name="email"
             type="email"
             required
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium">Téléphone</label>
+          <input
+            name="phone"
+            placeholder="+33 6 …"
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium">Profil LinkedIn</label>
+          <input
+            name="linkedinUrl"
+            type="url"
+            placeholder="https://linkedin.com/in/..."
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
@@ -94,6 +123,8 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
           className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
         />
       </div>
+
+      <TurnstileField onToken={setTurnstileToken} resetKey={turnstileResetKey} />
 
       <label className="flex items-start gap-2 text-xs text-muted-foreground">
         <input type="checkbox" name="rgpdConsent" value="true" required className="mt-0.5 rounded" />

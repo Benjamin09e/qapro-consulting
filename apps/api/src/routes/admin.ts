@@ -26,6 +26,7 @@ import { uploadDir } from '../middleware/upload';
 import { validateBody } from '../middleware/validate';
 import { AppError } from '../middleware/errorHandler';
 import { sendMail } from '../services/mailer';
+import { purgeExpiredRgpdData } from '../services/retention';
 
 export const adminRouter = Router();
 adminRouter.use(requireAdmin);
@@ -295,6 +296,63 @@ adminRouter.patch(
     }
   },
 );
+
+adminRouter.get('/profiles', async (_req, res, next) => {
+  try {
+    const items = await ProfileModel.find().sort({ createdAt: -1 }).lean();
+    res.json(items);
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRouter.get('/profiles/:id/cv', async (req, res, next) => {
+  try {
+    const profile = await ProfileModel.findById(req.params.id).lean();
+    if (!profile || !profile.cvPath) throw new AppError(404, 'CV introuvable');
+
+    const resolvedPath = path.resolve(profile.cvPath);
+    if (!resolvedPath.startsWith(`${uploadDir}${path.sep}`)) {
+      throw new AppError(403, 'Chemin de fichier non autorisé');
+    }
+
+    await fs.access(resolvedPath).catch(() => {
+      throw new AppError(404, 'Fichier CV introuvable sur le serveur');
+    });
+
+    const safeFileName = (profile.cvOriginalName || 'cv.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}"`);
+    res.sendFile(resolvedPath);
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRouter.delete('/profiles/:id', async (req, res, next) => {
+  try {
+    const profile = await ProfileModel.findByIdAndDelete(req.params.id);
+    if (!profile) throw new AppError(404, 'Profil introuvable');
+    if (profile.cvPath) {
+      const resolvedPath = path.resolve(profile.cvPath);
+      if (resolvedPath.startsWith(`${uploadDir}${path.sep}`)) {
+        await fs.unlink(resolvedPath).catch(() => undefined);
+      }
+    }
+    res.json({ deleted: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRouter.post('/rgpd/purge', async (_req, res, next) => {
+  try {
+    const summary = await purgeExpiredRgpdData();
+    res.json({ purged: summary });
+  } catch (err) {
+    next(err);
+  }
+});
 
 adminRouter.get('/export/:resource', async (req, res, next) => {
   try {

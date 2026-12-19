@@ -21,6 +21,7 @@ import {
   type JobStatus,
   type LeadStatus,
   type MessageStatus,
+  type ProfileDTO,
   type QaRole,
   type SiteAuditDTO,
   type SiteAuditStatus,
@@ -46,16 +47,18 @@ type PopulatedApplication = Omit<ApplicationDTO, 'jobId'> & {
 };
 
 export default function AdminPage() {
-  const [token, setToken] = React.useState<string | null>(null);
+  const [authenticated, setAuthenticated] = React.useState(false);
+  const [checkingAuth, setCheckingAuth] = React.useState(true);
   const [email, setEmail] = React.useState('admin@qapro-consulting.fr');
   const [password, setPassword] = React.useState('');
   const [tab, setTab] = React.useState<
-    'dashboard' | 'jobs' | 'applications' | 'audits' | 'leads' | 'messages'
+    'dashboard' | 'jobs' | 'applications' | 'profiles' | 'audits' | 'leads' | 'messages'
   >('dashboard');
 
   const [dashboard, setDashboard] = React.useState<DashboardData | null>(null);
   const [jobs, setJobs] = React.useState<JobDTO[]>([]);
   const [applications, setApplications] = React.useState<PopulatedApplication[]>([]);
+  const [profiles, setProfiles] = React.useState<ProfileDTO[]>([]);
   const [audits, setAudits] = React.useState<SiteAuditDTO[]>([]);
   const [auditReports, setAuditReports] = React.useState<Record<string, string>>({});
   const [leads, setLeads] = React.useState<StaffingRequestDTO[]>([]);
@@ -63,6 +66,7 @@ export default function AdminPage() {
   const [showJobForm, setShowJobForm] = React.useState(false);
   const [jobSubmitting, setJobSubmitting] = React.useState(false);
   const [exporting, setExporting] = React.useState<string | null>(null);
+  const [purging, setPurging] = React.useState(false);
   const [jobForm, setJobForm] = React.useState<{
     title: string;
     location: string;
@@ -85,24 +89,21 @@ export default function AdminPage() {
     status: 'published',
   });
 
-  React.useEffect(() => {
-    const saved = localStorage.getItem('qapro_admin_token');
-    if (saved) setToken(saved);
-  }, []);
-
-  const loadAll = React.useCallback(async (authToken: string) => {
+  const loadAll = React.useCallback(async () => {
     try {
-      const [dash, j, apps, aud, ld, msg] = await Promise.all([
-        apiFetch<DashboardData>('/admin/dashboard', { token: authToken }),
-        apiFetch<JobDTO[]>('/admin/jobs', { token: authToken }),
-        apiFetch<PopulatedApplication[]>('/admin/applications', { token: authToken }),
-        apiFetch<SiteAuditDTO[]>('/admin/site-audits', { token: authToken }),
-        apiFetch<StaffingRequestDTO[]>('/admin/staffing-requests', { token: authToken }),
-        apiFetch<ContactMessageDTO[]>('/admin/messages', { token: authToken }),
+      const [dash, j, apps, profs, aud, ld, msg] = await Promise.all([
+        apiFetch<DashboardData>('/admin/dashboard'),
+        apiFetch<JobDTO[]>('/admin/jobs'),
+        apiFetch<PopulatedApplication[]>('/admin/applications'),
+        apiFetch<ProfileDTO[]>('/admin/profiles'),
+        apiFetch<SiteAuditDTO[]>('/admin/site-audits'),
+        apiFetch<StaffingRequestDTO[]>('/admin/staffing-requests'),
+        apiFetch<ContactMessageDTO[]>('/admin/messages'),
       ]);
       setDashboard(dash);
       setJobs(j);
       setApplications(apps);
+      setProfiles(profs);
       setAudits(aud);
       setAuditReports((prev) => {
         const next: Record<string, string> = {};
@@ -115,21 +116,34 @@ export default function AdminPage() {
       setMessages(msg);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Session expirée');
-      localStorage.removeItem('qapro_admin_token');
-      setToken(null);
+      setAuthenticated(false);
     }
   }, []);
 
   React.useEffect(() => {
-    if (token) loadAll(token);
-  }, [token, loadAll]);
+    apiFetch('/auth/me')
+      .then(() => {
+        setAuthenticated(true);
+      })
+      .catch(() => {
+        setAuthenticated(false);
+      })
+      .finally(() => {
+        setCheckingAuth(false);
+      });
+  }, []);
+
+  React.useEffect(() => {
+    if (authenticated) {
+      void loadAll();
+    }
+  }, [authenticated, loadAll]);
 
   const downloadAuthenticatedFile = async (path: string, filename: string, key?: string) => {
-    if (!token) return;
     setExporting(key ?? path);
     try {
       const res = await fetch(`${API_URL}${path}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -154,21 +168,49 @@ export default function AdminPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await apiFetch<{ token: string }>('/auth/login', {
+      await apiFetch('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
-      localStorage.setItem('qapro_admin_token', res.token);
-      setToken(res.token);
+      setPassword('');
+      setAuthenticated(true);
       toast.success('Connexion réussie');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Identifiants invalides');
     }
   };
 
+  const handleLogout = async () => {
+    await apiFetch('/auth/logout', { method: 'POST' }).catch(() => undefined);
+    setAuthenticated(false);
+    toast.success('Déconnecté');
+  };
+
+  const handleRgpdPurge = async () => {
+    if (!window.confirm('Lancer la purge RGPD des données expirées (12 / 24 / 36 mois) ?')) return;
+    setPurging(true);
+    try {
+      const res = await apiFetch<{
+        purged: {
+          applications: number;
+          profiles: number;
+          staffingRequests: number;
+          siteAudits: number;
+          messages: number;
+        };
+      }>('/admin/rgpd/purge', { method: 'POST' });
+      const total = Object.values(res.purged).reduce((a, b) => a + b, 0);
+      toast.success(`Purge RGPD terminée : ${total} enregistrement(s) expiré(s) supprimé(s).`);
+      void loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erreur lors de la purge RGPD');
+    } finally {
+      setPurging(false);
+    }
+  };
+
   const handleCreateJob = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token) return;
     if (Number(jobForm.tjmMax) < Number(jobForm.tjmMin)) {
       toast.error('Le TJM maximum doit être supérieur ou égal au TJM minimum.');
       return;
@@ -181,7 +223,6 @@ export default function AdminPage() {
         .filter(Boolean);
       const created = await apiFetch<JobDTO>('/admin/jobs', {
         method: 'POST',
-        token,
         body: JSON.stringify({
           ...jobForm,
           skills,
@@ -193,7 +234,7 @@ export default function AdminPage() {
       setShowJobForm(false);
       setJobForm((prev) => ({ ...prev, title: '', description: '' }));
       toast.success('Offre publiée avec succès');
-      loadAll(token);
+      void loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la création');
     } finally {
@@ -202,59 +243,64 @@ export default function AdminPage() {
   };
 
   const handleToggleJobStatus = async (job: JobDTO) => {
-    if (!token) return;
     const nextStatus: JobStatus = job.status === 'published' ? 'draft' : 'published';
     try {
       const updated = await apiFetch<JobDTO>(`/admin/jobs/${job._id}`, {
         method: 'PATCH',
-        token,
         body: JSON.stringify({ status: nextStatus }),
       });
       setJobs((prev) => prev.map((j) => (j._id === updated._id ? updated : j)));
       toast.success(`Statut mis à jour : ${nextStatus}`);
-      loadAll(token);
+      void loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
     }
   };
 
   const handleDeleteJob = async (job: JobDTO) => {
-    if (!token) return;
     if (!window.confirm(`Supprimer définitivement l’offre « ${job.title} » ?`)) return;
     try {
-      await apiFetch(`/admin/jobs/${job._id}`, { method: 'DELETE', token });
+      await apiFetch(`/admin/jobs/${job._id}`, { method: 'DELETE' });
       setJobs((prev) => prev.filter((j) => j._id !== job._id));
       toast.success('Offre supprimée');
-      loadAll(token);
+      void loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la suppression');
     }
   };
 
   const handleApplicationStatus = async (id: string, status: ApplicationStatus) => {
-    if (!token) return;
     try {
       await apiFetch(`/admin/applications/${id}/status`, {
         method: 'PATCH',
-        token,
         body: JSON.stringify({ status }),
       });
       setApplications((prev) => prev.map((a) => (a._id === id ? { ...a, status } : a)));
       toast.success('Statut de candidature mis à jour');
-      loadAll(token);
+      void loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur de mise à jour');
     }
   };
 
   const handleDeleteApplication = async (app: PopulatedApplication) => {
-    if (!token) return;
     if (!window.confirm(`Supprimer la candidature et le CV de ${app.fullName} (RGPD) ?`)) return;
     try {
-      await apiFetch(`/admin/applications/${app._id}`, { method: 'DELETE', token });
+      await apiFetch(`/admin/applications/${app._id}`, { method: 'DELETE' });
       setApplications((prev) => prev.filter((a) => a._id !== app._id));
       toast.success('Candidature et CV supprimés');
-      loadAll(token);
+      void loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erreur lors de la suppression');
+    }
+  };
+
+  const handleDeleteProfile = async (profile: ProfileDTO) => {
+    if (!window.confirm(`Supprimer le profil spontané de ${profile.fullName} (RGPD) ?`)) return;
+    try {
+      await apiFetch(`/admin/profiles/${profile._id}`, { method: 'DELETE' });
+      setProfiles((prev) => prev.filter((p) => p._id !== profile._id));
+      toast.success('Profil supprimé');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la suppression');
     }
@@ -264,55 +310,57 @@ export default function AdminPage() {
     audit: SiteAuditDTO,
     payload: { status?: SiteAuditStatus; reportSummary?: string; sendReport?: boolean },
   ) => {
-    if (!token) return;
     try {
       await apiFetch(`/admin/site-audits/${audit._id}`, {
         method: 'PATCH',
-        token,
         body: JSON.stringify(payload),
       });
       toast.success(
         payload.sendReport ? 'Relevé marqué livré et envoyé par e-mail' : 'Relevé mis à jour',
       );
-      loadAll(token);
+      void loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
     }
   };
 
   const handleLeadStatus = async (id: string, status: LeadStatus) => {
-    if (!token) return;
     try {
       await apiFetch(`/admin/staffing-requests/${id}/status`, {
         method: 'PATCH',
-        token,
         body: JSON.stringify({ status }),
       });
       setLeads((prev) => prev.map((l) => (l._id === id ? { ...l, status } : l)));
       toast.success('Statut de la demande mis à jour');
-      loadAll(token);
+      void loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur de mise à jour');
     }
   };
 
   const handleMessageStatus = async (id: string, status: MessageStatus) => {
-    if (!token) return;
     try {
       await apiFetch(`/admin/messages/${id}/status`, {
         method: 'PATCH',
-        token,
         body: JSON.stringify({ status }),
       });
       setMessages((prev) => prev.map((m) => (m._id === id ? { ...m, status } : m)));
       toast.success('Statut du message mis à jour');
-      loadAll(token);
+      void loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur de mise à jour');
     }
   };
 
-  if (!token) {
+  if (checkingAuth) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">
+        Vérification de la session…
+      </div>
+    );
+  }
+
+  if (!authenticated) {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <Card className="p-6 sm:p-8">
@@ -378,10 +426,7 @@ export default function AdminPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              localStorage.removeItem('qapro_admin_token');
-              setToken(null);
-            }}
+            onClick={handleLogout}
             className="text-rose-600 hover:bg-rose-500/10"
           >
             Déconnexion
@@ -396,6 +441,7 @@ export default function AdminPage() {
             ['audits', `Relevés 48h (${audits.length})`],
             ['jobs', `Offres (${jobs.length})`],
             ['applications', `Candidatures (${applications.length})`],
+            ['profiles', `Profils spontanés (${profiles.length})`],
             ['leads', `Renforts (${leads.length})`],
             ['messages', `Messages (${messages.length})`],
           ] as const
@@ -437,6 +483,18 @@ export default function AdminPage() {
               <p className="mt-1 text-2xl font-bold">{dashboard.kpis.messagesNew}</p>
             </Card>
           </div>
+
+          <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+            <div>
+              <h2 className="text-sm font-bold">Conformité RGPD — Purge des données expirées</h2>
+              <p className="text-xs text-muted-foreground">
+                Supprime les CV/profils &gt; 24 mois, leads/audits &gt; 36 mois et messages &gt; 12 mois.
+              </p>
+            </div>
+            <Button size="sm" variant="outline" disabled={purging} onClick={handleRgpdPurge}>
+              {purging ? 'Purge en cours…' : 'Exécuter la purge RGPD'}
+            </Button>
+          </Card>
 
           {dashboard.auditsUrgent.length > 0 && (
             <Card className="border-rose-500/40 bg-rose-500/5 p-5">
@@ -738,6 +796,62 @@ export default function AdminPage() {
               </Card>
             );
           })}
+        </div>
+      )}
+
+      {tab === 'profiles' && (
+        <div className="space-y-3">
+          {profiles.length === 0 ? (
+            <Card className="p-6 text-center text-sm text-muted-foreground">
+              Aucun profil spontané enregistré pour le moment.
+            </Card>
+          ) : (
+            profiles.map((p) => (
+              <Card key={p._id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                <div className="space-y-1">
+                  <p className="font-bold">
+                    {p.fullName}{' '}
+                    <span className="font-normal text-muted-foreground">
+                      — {QA_ROLE_LABELS[p.role as QaRole] ?? p.role}
+                    </span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {p.email} • {p.location} • {JOB_MODE_LABELS[p.mode as JobMode] ?? p.mode}
+                    {p.tjmExpected ? ` • TJM : ${p.tjmExpected} €/j` : ''}
+                  </p>
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {p.skills.map((s) => (
+                      <Badge key={s} variant="outline">
+                        {s}
+                      </Badge>
+                    ))}
+                  </div>
+                  {p.summary && <p className="text-xs text-foreground/80">{p.summary}</p>}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {p.cvOriginalName && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={exporting === `profile-cv-${p._id}`}
+                      onClick={() =>
+                        downloadAuthenticatedFile(
+                          `/admin/profiles/${p._id}/cv`,
+                          p.cvOriginalName || 'cv.pdf',
+                          `profile-cv-${p._id}`,
+                        )
+                      }
+                    >
+                      {exporting === `profile-cv-${p._id}` ? 'Téléchargement…' : 'Télécharger CV'}
+                    </Button>
+                  )}
+                  <Button size="sm" variant="danger" onClick={() => handleDeleteProfile(p)}>
+                    Supprimer (RGPD)
+                  </Button>
+                </div>
+              </Card>
+            ))
+          )}
         </div>
       )}
 
