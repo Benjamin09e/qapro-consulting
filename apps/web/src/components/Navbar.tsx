@@ -1,22 +1,24 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Menu, Moon, Sun, X, ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Accueil' },
-  { href: '/entreprises', label: 'Entreprises' },
-  { href: '/emplois', label: 'Emplois' },
-  { href: '/qualiopi', label: 'Qualiopi V10' },
-  { href: '/contact', label: 'Contact' },
-];
+  { href: '/', key: 'home' },
+  { href: '/entreprises', key: 'companies' },
+  { href: '/emplois', key: 'jobs' },
+  { href: '/qualiopi', key: 'qualiopi' },
+  { href: '/contact', key: 'contact' },
+] as const;
 
 export function Navbar({ locale = 'fr' }: { locale?: string }) {
+  const t = useTranslations('nav');
   const pathname = usePathname();
-  const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
@@ -26,7 +28,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
   const toggleLocale = () => {
     const next = locale === 'fr' ? 'en' : 'fr';
     document.cookie = `locale=${next}; path=/; max-age=31536000`;
-    router.refresh();
+    window.location.reload();
   };
 
   return (
@@ -36,9 +38,14 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
         className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
       >
         <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <Image
+            src="/logo.jpeg"
+            alt="QA Pro Consulting"
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-xl object-cover"
+            priority
+          />
           <span className="text-base sm:text-lg">QA Pro Consulting</span>
         </Link>
 
@@ -53,7 +60,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
                   active ? 'text-primary' : 'text-muted-foreground'
                 }`}
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             );
           })}
@@ -80,7 +87,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
             href="/admin"
             className="rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
           >
-            Back-office
+            {t('admin')}
           </Link>
         </div>
 
@@ -105,7 +112,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
                 onClick={() => setOpen(false)}
                 className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             ))}
             <div className="flex items-center gap-2 pt-2">

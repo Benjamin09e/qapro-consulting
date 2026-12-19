@@ -11,5 +11,19 @@
     "badge": "QA Logicielle & Audit Qualiopi V10",
     "title": "L'excellence qualité pour vos projets IT et vos organismes de formation",
     "subtitle": "Renfort d'experts QA/Test pour vos équipes produit, missions ciblées pour consultants, et accompagnement Qualiopi V10 avec relevé gratuit sous 48 h."
+  },
+  "footer": {
+    "description": "Cabinet de conseil en qualité logicielle (QA/Test) et accompagnement à la mise en conformité Qualiopi V10 pour organismes de formation et CFA.",
+    "disclaimer": "Nous ne promettons jamais la certification : nous fournissons des preuves documentaires, un plan d'action priorisé et un accompagnement rigoureux jusqu'à l'audit.",
+    "pathways": "Parcours",
+    "companiesLink": "Entreprises (Renfort QA)",
+    "jobsLink": "Consultants & Offres",
+    "qualiopiLink": "Audit Qualiopi V10",
+    "contactLink": "Contact",
+    "legal": "Conformité & Légal",
+    "legalNotice": "Mentions légales",
+    "gdpr": "Politique RGPD",
+    "cookies": "Politique de cookies",
+    "rights": "Tous droits réservés."
   }
 }

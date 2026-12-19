@@ -11,5 +11,19 @@
     "badge": "Software QA & Qualiopi V10 Audit",
     "title": "Quality excellence for your IT projects and training organizations",
     "subtitle": "Senior QA/Test staffing for product teams, curated missions for consultants, and Qualiopi V10 readiness with a free 48-hour website review."
+  },
+  "footer": {
+    "description": "Software quality consulting (QA/Test) and Qualiopi V10 compliance support for training organizations and apprenticeship centers.",
+    "disclaimer": "We never promise certification: we provide documentary evidence, a prioritized action plan, and rigorous support up to the audit.",
+    "pathways": "Pathways",
+    "companiesLink": "Companies (QA Staffing)",
+    "jobsLink": "Consultants & Jobs",
+    "qualiopiLink": "Qualiopi V10 Audit",
+    "contactLink": "Contact",
+    "legal": "Compliance & Legal",
+    "legalNotice": "Legal notice",
+    "gdpr": "GDPR policy",
+    "cookies": "Cookie policy",
+    "rights": "All rights reserved."
   }
 }
