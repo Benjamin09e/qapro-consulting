@@ -2,14 +2,17 @@
 
 import * as React from 'react';
 import { toast } from 'sonner';
-import type {
-  ApplicationDTO,
-  ContactMessageDTO,
-  JobDTO,
-  SiteAuditDTO,
-  StaffingRequestDTO,
+import {
+  JOB_DURATIONS,
+  JOB_MODES,
+  JOB_STATUSES,
+  type ApplicationDTO,
+  type ContactMessageDTO,
+  type JobDTO,
+  type SiteAuditDTO,
+  type StaffingRequestDTO,
 } from '@qapro/shared';
-import { Badge, Card } from '@qapro/ui';
+import { Badge, Button, Card, Input } from '@qapro/ui';
 import { API_URL, apiFetch } from '@/lib/api';
 
 interface DashboardData {
@@ -36,6 +39,19 @@ export default function AdminPage() {
   const [audits, setAudits] = React.useState<SiteAuditDTO[]>([]);
   const [leads, setLeads] = React.useState<StaffingRequestDTO[]>([]);
   const [messages, setMessages] = React.useState<ContactMessageDTO[]>([]);
+  const [showJobForm, setShowJobForm] = React.useState(false);
+  const [jobSubmitting, setJobSubmitting] = React.useState(false);
+  const [jobForm, setJobForm] = React.useState({
+    title: '',
+    location: 'Paris / Hybride',
+    duration: JOB_DURATIONS[1],
+    mode: JOB_MODES[1],
+    tjmMin: 500,
+    tjmMax: 650,
+    skills: 'Playwright, TypeScript, CI/CD',
+    description: '',
+    status: 'published' as (typeof JOB_STATUSES)[number],
+  });
 
   React.useEffect(() => {
     const saved = localStorage.getItem('qapro_admin_token');
@@ -81,6 +97,52 @@ export default function AdminPage() {
       toast.success('Connexion réussie');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Identifiants invalides');
+    }
+  };
+
+  const handleCreateJob = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setJobSubmitting(true);
+    try {
+      const skills = jobForm.skills
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const created = await apiFetch<JobDTO>('/admin/jobs', {
+        method: 'POST',
+        token,
+        body: JSON.stringify({
+          ...jobForm,
+          skills,
+          tjmMin: Number(jobForm.tjmMin),
+          tjmMax: Number(jobForm.tjmMax),
+        }),
+      });
+      setJobs((prev) => [created, ...prev]);
+      setShowJobForm(false);
+      setJobForm((prev) => ({ ...prev, title: '', description: '' }));
+      toast.success('Offre publiée avec succès');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erreur lors de la création');
+    } finally {
+      setJobSubmitting(false);
+    }
+  };
+
+  const handleToggleJobStatus = async (job: JobDTO) => {
+    if (!token) return;
+    const nextStatus = job.status === 'published' ? 'draft' : 'published';
+    try {
+      const updated = await apiFetch<JobDTO>(`/admin/jobs/${job._id}`, {
+        method: 'PATCH',
+        token,
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      setJobs((prev) => prev.map((j) => (j._id === updated._id ? updated : j)));
+      toast.success(`Statut mis à jour : ${nextStatus}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
     }
   };
 
@@ -256,18 +318,139 @@ export default function AdminPage() {
       )}
 
       {tab === 'jobs' && (
-        <div className="space-y-3">
-          {jobs.map((j) => (
-            <Card key={j._id} className="flex items-center justify-between p-4 text-sm">
-              <div>
-                <p className="font-bold">{j.title}</p>
-                <p className="text-xs text-muted-foreground">
-                  {j.location} • {j.tjmMin}–{j.tjmMax} €/j
-                </p>
-              </div>
-              <Badge>{j.status}</Badge>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">Gestion des offres</h2>
+            <Button size="sm" onClick={() => setShowJobForm((v) => !v)}>
+              {showJobForm ? 'Fermer' : '+ Nouvelle offre'}
+            </Button>
+          </div>
+
+          {showJobForm && (
+            <Card className="p-5">
+              <form onSubmit={handleCreateJob} className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-medium">Titre du poste *</label>
+                  <Input
+                    required
+                    minLength={3}
+                    placeholder="Ex: Lead QA Automation Playwright"
+                    value={jobForm.title}
+                    onChange={(e) => setJobForm((p) => ({ ...p, title: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium">Localisation *</label>
+                  <Input
+                    required
+                    value={jobForm.location}
+                    onChange={(e) => setJobForm((p) => ({ ...p, location: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium">Compétences (séparées par des virgules) *</label>
+                  <Input
+                    required
+                    value={jobForm.skills}
+                    onChange={(e) => setJobForm((p) => ({ ...p, skills: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium">Durée</label>
+                  <select
+                    className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
+                    value={jobForm.duration}
+                    onChange={(e) =>
+                      setJobForm((p) => ({ ...p, duration: e.target.value as (typeof JOB_DURATIONS)[number] }))
+                    }
+                  >
+                    {JOB_DURATIONS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium">Mode</label>
+                  <select
+                    className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
+                    value={jobForm.mode}
+                    onChange={(e) =>
+                      setJobForm((p) => ({ ...p, mode: e.target.value as (typeof JOB_MODES)[number] }))
+                    }
+                  >
+                    {JOB_MODES.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium">TJM Min (€/j)</label>
+                  <Input
+                    type="number"
+                    min={150}
+                    max={3000}
+                    required
+                    value={jobForm.tjmMin}
+                    onChange={(e) => setJobForm((p) => ({ ...p, tjmMin: Number(e.target.value) }))}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium">TJM Max (€/j)</label>
+                  <Input
+                    type="number"
+                    min={150}
+                    max={3000}
+                    required
+                    value={jobForm.tjmMax}
+                    onChange={(e) => setJobForm((p) => ({ ...p, tjmMax: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-medium">Description (min 20 caractères) *</label>
+                  <textarea
+                    required
+                    minLength={20}
+                    rows={4}
+                    className="w-full rounded-xl border border-border bg-background p-3 text-sm"
+                    placeholder="Contexte de la mission, responsabilités QA, stack technique..."
+                    value={jobForm.description}
+                    onChange={(e) => setJobForm((p) => ({ ...p, description: e.target.value }))}
+                  />
+                </div>
+                <div className="sm:col-span-2 flex justify-end gap-2">
+                  <Button type="button" variant="outline" onClick={() => setShowJobForm(false)}>
+                    Annuler
+                  </Button>
+                  <Button type="submit" disabled={jobSubmitting}>
+                    {jobSubmitting ? 'Publication...' : 'Publier l’offre'}
+                  </Button>
+                </div>
+              </form>
             </Card>
-          ))}
+          )}
+
+          <div className="space-y-3">
+            {jobs.map((j) => (
+              <Card key={j._id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                <div>
+                  <p className="font-bold">{j.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {j.location} • {j.tjmMin}–{j.tjmMax} €/j
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge>{j.status}</Badge>
+                  <Button size="sm" variant="outline" onClick={() => handleToggleJobStatus(j)}>
+                    {j.status === 'published' ? 'Passer en brouillon' : 'Publier'}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
         </div>
       )}
 
