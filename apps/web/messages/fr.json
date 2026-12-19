@@ -289,7 +289,7 @@
       "s1Director": "Directeur de la publication : [À compléter avant mise en production]",
       "s1Contact": "Contact :",
       "s2Title": "2. Hébergement",
-      "s2Text": "Interface web hébergée sur Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA) ; API et base de données hébergées sur infrastructure cloud sécurisée en Union européenne.",
+      "s2Text": "Interface web hébergée sur Netlify Inc. (512 2nd Street, Suite 200, San Francisco, CA 94107, USA) ; API hébergée sur Render (région Francfort, Union européenne) et base de données MongoDB Atlas en Union européenne.",
       "s3Title": "3. Propriété intellectuelle",
       "s3Text": "L’ensemble des contenus (textes, visuels, marque, éléments graphiques et structure) est la propriété exclusive de {company}. Toute reproduction sans autorisation préalable est interdite.",
       "s4Title": "4. Accompagnement Qualiopi",

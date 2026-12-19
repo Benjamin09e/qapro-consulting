@@ -12,6 +12,7 @@ import {
 import type { JobDTO, PaginatedResponse } from '@qapro/shared';
 import { Badge, Card } from '@qapro/ui';
 import { API_URL } from '@/lib/api';
+import { HeroParticles } from '@/components/HeroParticles';
 import { AnimatedCounter, FadeIn, QualiopiCountdown } from '@/components/MotionPrimitives';
 
 export const revalidate = 60;
@@ -39,7 +40,8 @@ export default async function HomePage() {
     <div className="space-y-20 pb-20">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-primary/5 via-background to-background py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <HeroParticles />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="mx-auto max-w-3xl text-center">
             <Badge variant="secondary" className="mb-4 px-3 py-1 text-xs">
               {tHero('badge')}

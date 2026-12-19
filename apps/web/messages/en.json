@@ -289,7 +289,7 @@
       "s1Director": "Publication director: [To be completed before launch]",
       "s1Contact": "Contact:",
       "s2Title": "2. Hosting",
-      "s2Text": "Web frontend hosted by Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA); API and database hosted on secure cloud infrastructure within the European Union.",
+      "s2Text": "Web frontend hosted by Netlify Inc. (512 2nd Street, Suite 200, San Francisco, CA 94107, USA); API hosted on Render (Frankfurt region, European Union) and MongoDB Atlas database hosted in the European Union.",
       "s3Title": "3. Intellectual property",
       "s3Text": "All content (text, visuals, brand, graphics, and layout) is the exclusive property of {company}. Any reproduction without prior authorization is prohibited.",
       "s4Title": "4. Qualiopi consulting",

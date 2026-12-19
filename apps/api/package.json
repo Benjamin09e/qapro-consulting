@@ -10,7 +10,8 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "seed": "tsx src/seed.ts"
+    "seed": "tsx src/seed.ts",
+    "seed:prod": "node dist/seed.js"
   },
   "dependencies": {
     "@qapro/shared": "workspace:*",
