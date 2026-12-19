@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import type { JobDTO, PaginatedResponse } from '@qapro/shared';
 import { Card } from '@qapro/ui';
 import { API_URL } from '@/lib/api';
@@ -7,11 +8,13 @@ import { SpontaneousProfileForm } from '@/components/SpontaneousProfileForm';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: 'Emplois & Missions QA / Test',
-  description:
-    'Consultez nos missions QA et test logiciel (automatisation, fonctionnel, performance, sécurité) et postulez en ligne.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('jobs');
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  };
+}
 
 async function getInitialJobs(): Promise<PaginatedResponse<JobDTO>> {
   try {
@@ -24,28 +27,21 @@ async function getInitialJobs(): Promise<PaginatedResponse<JobDTO>> {
 }
 
 export default async function EmploisPage() {
-  const initialData = await getInitialJobs();
+  const [t, initialData] = await Promise.all([getTranslations('jobs'), getInitialJobs()]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Missions QA & Offres d’emploi
-        </h1>
-        <p className="mt-2 text-base text-muted-foreground">
-          Filtrez par compétence, durée, localisation, télétravail ou TJM.
-        </p>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('title')}</h1>
+        <p className="mt-2 text-base text-muted-foreground">{t('subtitle')}</p>
       </div>
 
       <JobsExplorer initialData={initialData} />
 
       <section id="profil-spontane" className="mx-auto max-w-3xl">
         <Card className="p-6 sm:p-8">
-          <h2 className="text-2xl font-bold">Déposer un profil spontané</h2>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">
-            Aucune mission ne correspond exactement à votre recherche ? Rejoignez notre vivier de
-            consultants QA/Test.
-          </p>
+          <h2 className="text-2xl font-bold">{t('spontaneousTitle')}</h2>
+          <p className="mt-1 mb-6 text-sm text-muted-foreground">{t('spontaneousSubtitle')}</p>
           <SpontaneousProfileForm />
         </Card>
       </section>

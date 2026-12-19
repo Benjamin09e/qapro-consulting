@@ -1,16 +1,423 @@
 {
+  "meta": {
+    "defaultTitle": "Quality Assurance Pro Consulting | Software QA Consulting & Qualiopi V10 Audit",
+    "defaultDescription": "Software QA & testing staffing for IT teams, curated missions for QA consultants, and Qualiopi V10 compliance support with a free 48-hour website review."
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "perDay": "€/day",
+    "disclaimer": "We never promise certification: only the certifying body decides.",
+    "sending": "Sending…",
+    "genericError": "Error while sending",
+    "modes": {
+      "onsite": "On-site",
+      "hybrid": "Hybrid",
+      "remote": "Full remote"
+    },
+    "durations": {
+      "lt3m": "Under 3 months",
+      "3to6m": "3 to 6 months",
+      "6to12m": "6 to 12 months",
+      "gt12m": "Over 12 months"
+    },
+    "roles": {
+      "functional_tester": "Functional Tester",
+      "automation_engineer": "Test Automation Engineer",
+      "test_lead": "Test Lead",
+      "qa_manager": "QA Manager",
+      "performance_engineer": "Performance Engineer",
+      "security_tester": "Security Tester"
+    },
+    "contactProfiles": {
+      "company": "Company (IT project)",
+      "consultant": "QA / Test consultant",
+      "organization": "Training organization / CFA"
+    }
+  },
   "nav": {
     "home": "Home",
     "companies": "Companies",
     "jobs": "Jobs",
     "qualiopi": "Qualiopi V10",
     "contact": "Contact",
-    "admin": "Admin"
+    "admin": "Admin",
+    "ariaMain": "Main navigation",
+    "ariaLanguage": "Switch language",
+    "ariaTheme": "Toggle light/dark theme",
+    "ariaMenu": "Open menu"
   },
   "hero": {
     "badge": "Software QA & Qualiopi V10 Audit",
     "title": "Quality excellence for your IT projects and training organizations",
     "subtitle": "Senior QA/Test staffing for product teams, curated missions for consultants, and Qualiopi V10 readiness with a free 48-hour website review."
+  },
+  "home": {
+    "pathways": {
+      "companiesTitle": "Companies (IT projects)",
+      "companiesDesc": "Need reinforcement in functional testing, automation, performance, or security? Share your staffing needs in 2 minutes.",
+      "companiesCta": "Request a consultant",
+      "consultantsTitle": "QA / Test Consultants",
+      "consultantsDesc": "Browse our curated missions (transparent daily rate, remote options) and apply in one click with your PDF resume.",
+      "consultantsCta": "Browse open roles",
+      "qualiopiTitle": "Training Organizations & CFAs",
+      "qualiopiDesc": "Prepare for the Qualiopi V10 audit: 33 indicators explained, interactive self-assessment, and a free 48-hour website review.",
+      "qualiopiCta": "Free 48-hour website review"
+    },
+    "stats": {
+      "indicatorsSuffix": " V10 indicators",
+      "indicatorsSub": "French National Quality Standard",
+      "reviewPrefix": "Review within ",
+      "reviewSuffix": "h",
+      "reviewSub": "Free compliance check of your website",
+      "profilesSuffix": " QA profiles",
+      "profilesSub": "From Functional Tester to QA Manager",
+      "countdownLabel": "Mandatory V10 audit (Jan 1, 2027)"
+    },
+    "latestJobs": {
+      "title": "Latest live job openings",
+      "subtitle": "Selected QA & Test missions for our consultants.",
+      "allCta": "All openings →",
+      "emptyPrefix": "No published missions right now or API offline. Visit the ",
+      "emptyLink": "Jobs",
+      "emptySuffix": " page or submit a spontaneous profile.",
+      "viewMission": "View mission"
+    }
+  },
+  "countdown": {
+    "calculating": "Calculating…",
+    "ariaLabel": "Countdown to January 1, 2027",
+    "days": "d",
+    "hours": "h",
+    "minutes": "min"
+  },
+  "companies": {
+    "metaTitle": "Companies – Software QA & Testing Staffing",
+    "metaDescription": "Functional tester, automation engineer, test lead, QA manager, performance & security: request a qualified QA consultant.",
+    "title": "Software testing & QA staffing",
+    "subtitle": "Rapidly mobilize senior QA consultants tailored to your tech stack and delivery cadence.",
+    "roleDescriptions": {
+      "functional_tester": "Test strategy, test case design, execution, and defect management.",
+      "automation_engineer": "Playwright, Cypress, Selenium, REST Assured API testing, and CI/CD integration.",
+      "test_lead": "Product quality ownership, campaign coordination, and executive reporting.",
+      "qa_manager": "QA governance, agile transformation, tooling, and maturity KPIs.",
+      "performance_engineer": "Load, stress, and resilience testing with k6, JMeter, and Gatling.",
+      "security_tester": "Application penetration testing, OWASP Top 10, Burp Suite / ZAP audits."
+    },
+    "formTitle": "Consultant staffing request",
+    "formSubtitle": "Instant registration and notification to our team.",
+    "form": {
+      "companyLabel": "Company *",
+      "companyPlaceholder": "e.g. FinTech Paris",
+      "contactLabel": "Contact name *",
+      "contactPlaceholder": "First & Last name",
+      "emailLabel": "Work email *",
+      "emailPlaceholder": "name@company.com",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "+33 6 ...",
+      "roleLabel": "Role needed *",
+      "durationLabel": "Duration *",
+      "modeLabel": "Work mode *",
+      "startDateLabel": "Desired start date *",
+      "startDatePlaceholder": "e.g. ASAP / January 15",
+      "locationLabel": "Location",
+      "locationPlaceholder": "Paris, Lyon, Remote...",
+      "skillsLabel": "Key skills *",
+      "contextLabel": "Project context *",
+      "contextPlaceholder": "Tech stack, team size, quality challenges...",
+      "rgpd": "I agree that QA Pro Consulting may process my data to respond to my request (retained for 36 months, in accordance with our GDPR policy).",
+      "submit": "Submit staffing request",
+      "successToast": "Your staffing request has been saved. We will get back to you within 24 hours."
+    }
+  },
+  "jobs": {
+    "metaTitle": "QA & Test Jobs & Missions",
+    "metaDescription": "Explore our software QA and testing missions (automation, functional, performance, security) and apply online.",
+    "title": "QA Missions & Job Openings",
+    "subtitle": "Filter by skill, duration, location, remote mode, or daily rate.",
+    "spontaneousTitle": "Submit a spontaneous profile",
+    "spontaneousSubtitle": "No opening matches your exact search? Join our QA/Test consultant talent pool.",
+    "explorer": {
+      "searchPlaceholder": "Search (title, tool…)",
+      "searchAria": "Search a mission",
+      "allSkills": "All skills",
+      "skillAria": "Filter by skill",
+      "allDurations": "All durations",
+      "durationAria": "Filter by duration",
+      "allModes": "All modes",
+      "modeAria": "Filter by work mode",
+      "tjmMinPlaceholder": "Min daily rate (€)",
+      "tjmMinAria": "Minimum daily rate",
+      "locationPlaceholder": "Location (Paris, Lyon, Remote…)",
+      "locationAria": "Filter by location",
+      "foundCount": "{count} mission(s) found",
+      "empty": "No mission matches these criteria. Try broadening your filters or submit a spontaneous profile below.",
+      "viewAndApply": "View details & apply",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} / {totalPages}"
+    },
+    "detail": {
+      "notFoundTitle": "Job not found",
+      "backToJobs": "← Back to jobs",
+      "startDatePrefix": "Start date: ",
+      "applyTitle": "Apply for this mission",
+      "applySubtitle": "Attach your resume in PDF format (max 5 MB)."
+    },
+    "applicationForm": {
+      "fullNameLabel": "Full name *",
+      "emailLabel": "Email *",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "+33 6 …",
+      "linkedinLabel": "LinkedIn profile",
+      "tjmLabel": "Expected daily rate (€/day)",
+      "availabilityLabel": "Availability",
+      "availabilityPlaceholder": "Immediate, 1 month…",
+      "cvLabel": "Resume (PDF only, max 5 MB) *",
+      "messageLabel": "Message",
+      "rgpd": "I agree to the retention of my resume for 24 months and my right to deletion upon request (GDPR).",
+      "submit": "Apply for this mission",
+      "successToast": "Application submitted successfully!",
+      "errorFallback": "Error while submitting application"
+    },
+    "spontaneousForm": {
+      "fullNameLabel": "Full name *",
+      "fullNamePlaceholder": "First & Last name",
+      "emailLabel": "Email *",
+      "emailPlaceholder": "consultant@email.com",
+      "roleLabel": "QA Role *",
+      "locationLabel": "Location *",
+      "locationPlaceholder": "Paris, Lyon, Remote…",
+      "modeLabel": "Preferred mode *",
+      "tjmLabel": "Expected daily rate (€/day)",
+      "availabilityLabel": "Availability",
+      "availabilityPlaceholder": "Immediate, 1 month…",
+      "linkedinLabel": "LinkedIn",
+      "skillsLabel": "Key skills *",
+      "skillsRequiredError": "Please select at least one skill.",
+      "cvLabel": "Resume (optional PDF, max 5 MB)",
+      "summaryLabel": "Summary / target missions",
+      "summaryPlaceholder": "Key experience, preferred industries, ISTQB certifications…",
+      "rgpd": "I agree to the retention of my profile and resume for 24 months and my right to deletion upon request (GDPR).",
+      "submit": "Submit my spontaneous profile",
+      "successToast": "Spontaneous profile saved! Our team will reach out to you.",
+      "errorFallback": "Error while submitting profile"
+    }
+  },
+  "qualiopi": {
+    "metaTitle": "Qualiopi V10 – 33 Indicators, Self-Assessment & 48h Review",
+    "metaDescription": "Prepare for the Qualiopi V10 audit (January 1, 2027): 33 indicators, 3-step method, interactive self-assessment, and free 48-hour website review.",
+    "badge": "Qualiopi V10 • Mandatory audit January 1, 2027",
+    "title": "Qualiopi V10 Compliance Support for Training Organizations & CFAs",
+    "regulatoryContext": "Regulatory framework: {decree}; {order}.",
+    "steps": {
+      "step1Badge": "Step 1",
+      "step1Title": "Written indicator-by-indicator diagnostic",
+      "step1Desc": "Review of your practices and website against all 33 V10 indicators.",
+      "step2Badge": "Step 2",
+      "step2Title": "V10-compliant evidence templates",
+      "step2Desc": "Ready-to-use templates (programs, skills assessment, regulatory watch, subcontracting).",
+      "step3Badge": "Step 3",
+      "step3Title": "Mock audit in real conditions",
+      "step3Desc": "Full simulation with a corrective action plan before the official certification audit."
+    },
+    "indicatorsHeading": "The {count} Qualiopi V10 indicators",
+    "selfAssessmentHeading": "Interactive self-assessment",
+    "selfAssessmentSubtitle": "Assess your readiness by criterion across all {count} indicators and get an instant score.",
+    "reviewBadge": "Free • 48-hour SLA",
+    "reviewTitle": "Free website compliance review",
+    "reviewSubtitle": "Enter your website URL and email: we verify mandatory Qualiopi V10 disclosures within 48 business hours.",
+    "explorer": {
+      "all": "All ({count})",
+      "criterion": "Criterion {number}",
+      "indicator": "Indicator {number}",
+      "cfaBadge": "CFA",
+      "cfaSpecific": "CFA Specific",
+      "v10Changes": "V10 Updates",
+      "expectedProofs": "Expected evidence",
+      "watchOut": "Non-conformity risk:"
+    },
+    "assessment": {
+      "scoreLabel": "Estimated readiness score ({answered} / {total} assessed)",
+      "orgPlaceholder": "Organization (optional)",
+      "emailPlaceholder": "Email (optional)",
+      "saving": "Saving…",
+      "save": "Save my result",
+      "rgpdRequiredError": "Please accept GDPR consent to save your email address.",
+      "rgpdLabel": "I agree to the processing of my email for Qualiopi V10 self-assessment follow-up (GDPR).",
+      "successToast": "Self-assessment saved (Overall score: {score}%)",
+      "errorFallback": "Error while saving",
+      "answerYes": "Compliant",
+      "answerPartial": "Partial",
+      "answerNo": "Non-compliant",
+      "answerNa": "N/A"
+    },
+    "auditForm": {
+      "orgLabel": "Training organization or CFA name *",
+      "orgPlaceholder": "e.g. Pro Training Institute",
+      "urlLabel": "Website URL *",
+      "urlPlaceholder": "https://www.my-organization.com",
+      "emailLabel": "Delivery email *",
+      "emailPlaceholder": "director@my-organization.com",
+      "rgpd": "I agree to the processing of this data to deliver the free 48-hour website review (GDPR).",
+      "submit": "Request my free 48-hour review",
+      "successToast": "Request saved! You will receive your free review within 48 hours.",
+      "errorFallback": "Error while submitting request"
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Questions about QA staffing, a mission, or Qualiopi V10 auditing?",
+    "profileLabel": "Your profile *",
+    "fullNameLabel": "Full name *",
+    "emailLabel": "Email *",
+    "subjectLabel": "Subject *",
+    "messageLabel": "Message *",
+    "rgpd": "I agree to the processing of my data to follow up on my inquiry (GDPR).",
+    "submit": "Send message",
+    "successToast": "Message sent! We will get back to you shortly."
+  },
+  "legal": {
+    "mentions": {
+      "metaTitle": "Legal notice",
+      "metaDescription": "Legal notice and regulatory information for {company}.",
+      "title": "Legal notice",
+      "s1Title": "1. Publisher",
+      "s1Intro": "This website is published by",
+      "s1LegalForm": "Legal form & share capital: [To be completed before launch]",
+      "s1Siret": "Registration / SIRET: [To be completed before launch]",
+      "s1Address": "Registered office: [To be completed before launch]",
+      "s1Director": "Publication director: [To be completed before launch]",
+      "s1Contact": "Contact:",
+      "s2Title": "2. Hosting",
+      "s2Text": "Web frontend hosted by Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA); API and database hosted on secure cloud infrastructure within the European Union.",
+      "s3Title": "3. Intellectual property",
+      "s3Text": "All content (text, visuals, brand, graphics, and layout) is the exclusive property of {company}. Any reproduction without prior authorization is prohibited.",
+      "s4Title": "4. Qualiopi consulting",
+      "s5Title": "5. Personal data & cookies",
+      "s5Prefix": "To review our data protection and cookie commitments, please refer to our ",
+      "s5Link": "GDPR policy",
+      "s5Middle": " and our ",
+      "s5CookiesLink": "cookie policy",
+      "s5Suffix": "."
+    },
+    "rgpd": {
+      "metaTitle": "Privacy Policy (GDPR)",
+      "title": "Privacy Policy (GDPR)",
+      "intro": "{company} processes your personal data solely for managing job applications, QA staffing requests, and Qualiopi V10 website reviews.",
+      "cvRetention": "Resumes and job applications: retained for up to {months} months.",
+      "leadsRetention": "Company staffing requests and Qualiopi reviews: retained for {months} months.",
+      "messagesRetention": "Contact messages: retained for {months} months.",
+      "rightsPrefix": "You have the right to access, rectify, and immediately delete your resume by writing to "
+    },
+    "cookies": {
+      "metaTitle": "Cookie Policy",
+      "title": "Cookie Policy",
+      "text": "This website uses only strictly necessary technical cookies (FR/EN language preference, light/dark theme, and secure admin session). No advertising cookies are set."
+    }
+  },
+  "admin": {
+    "checkingSession": "Checking session…",
+    "loginTitle": "Admin Back-office",
+    "loginSubtitle": "Sign in to manage job openings, applications, and 48-hour Qualiopi reviews.",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "loginSubmit": "Sign in",
+    "loginSuccess": "Signed in successfully",
+    "loginError": "Invalid credentials",
+    "sessionExpired": "Session expired",
+    "loggedOut": "Signed out",
+    "title": "QA Pro Consulting Back-office",
+    "logout": "Sign out",
+    "exporting": "Exporting…",
+    "exports": {
+      "applications": "CSV Applications",
+      "staffingRequests": "CSV Staffing",
+      "siteAudits": "CSV 48h Reviews",
+      "profiles": "CSV Profiles"
+    },
+    "tabs": {
+      "dashboard": "Dashboard",
+      "audits": "48h Reviews ({count})",
+      "jobs": "Jobs ({count})",
+      "applications": "Applications ({count})",
+      "profiles": "Spontaneous Profiles ({count})",
+      "leads": "Staffing ({count})",
+      "messages": "Messages ({count})"
+    },
+    "kpis": {
+      "jobsPublished": "Published jobs",
+      "applicationsNew": "New applications",
+      "staffingNew": "Staffing requests",
+      "auditsPending": "Pending 48h reviews",
+      "messagesNew": "Unread messages"
+    },
+    "rgpdPurge": {
+      "title": "GDPR Compliance — Expired data purge",
+      "description": "Deletes resumes/profiles > 24 months, leads/reviews > 36 months, and messages > 12 months.",
+      "button": "Run GDPR purge",
+      "running": "Purging…",
+      "confirm": "Run GDPR purge for expired records (12 / 24 / 36 months)?",
+      "success": "GDPR purge complete: {total} expired record(s) deleted."
+    },
+    "urgentAlert": "48-hour SLA alert ({count})",
+    "dueLabel": "Due:",
+    "audits": {
+      "placeholder": "Write the Qualiopi V10 website review summary to send to the organization…",
+      "saveDraft": "Save draft",
+      "deliverAndSend": "Mark delivered & send",
+      "updatedToast": "Review updated",
+      "deliveredToast": "Review marked delivered and emailed"
+    },
+    "jobs": {
+      "heading": "Job management",
+      "newJob": "+ New job",
+      "close": "Close",
+      "titleLabel": "Job title *",
+      "titlePlaceholder": "e.g. Lead QA Automation Playwright",
+      "locationLabel": "Location *",
+      "skillsLabel": "Skills (comma-separated) *",
+      "durationLabel": "Duration",
+      "modeLabel": "Work mode",
+      "tjmMinLabel": "Min daily rate (€/day)",
+      "tjmMaxLabel": "Max daily rate (€/day)",
+      "descLabel": "Description (min 20 characters) *",
+      "descPlaceholder": "Mission context, QA responsibilities, tech stack...",
+      "cancel": "Cancel",
+      "publish": "Publish job",
+      "publishing": "Publishing…",
+      "toDraft": "Move to draft",
+      "toPublish": "Publish",
+      "delete": "Delete",
+      "tjmError": "Maximum daily rate must be greater than or equal to minimum daily rate.",
+      "createdToast": "Job published successfully",
+      "statusToast": "Status updated: {status}",
+      "deleteConfirm": "Permanently delete job “{title}”?",
+      "deletedToast": "Job deleted"
+    },
+    "applications": {
+      "tjmPrefix": "Rate:",
+      "availabilityPrefix": "Availability:",
+      "cvPrefix": "Resume:",
+      "downloadCv": "Download CV",
+      "downloading": "Downloading…",
+      "deleteRgpd": "Delete (GDPR)",
+      "statusToast": "Application status updated",
+      "deleteConfirm": "Delete application and resume for {name} (GDPR)?",
+      "deletedToast": "Application and resume deleted"
+    },
+    "profiles": {
+      "empty": "No spontaneous profiles submitted yet.",
+      "deleteConfirm": "Delete spontaneous profile for {name} (GDPR)?",
+      "deletedToast": "Profile deleted"
+    },
+    "leads": {
+      "startPrefix": "Start:",
+      "statusToast": "Staffing request status updated"
+    },
+    "messages": {
+      "profilePrefix": "Profile:",
+      "statusToast": "Message status updated"
+    }
   },
   "footer": {
     "description": "Software quality consulting (QA/Test) and Qualiopi V10 compliance support for training organizations and apprenticeship centers.",

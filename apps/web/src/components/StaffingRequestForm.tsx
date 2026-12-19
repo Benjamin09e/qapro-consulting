@@ -3,14 +3,12 @@
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   JOB_DURATIONS,
-  JOB_DURATION_LABELS,
   JOB_MODES,
-  JOB_MODE_LABELS,
   QA_ROLES,
-  QA_ROLE_LABELS,
   SKILLS,
   staffingRequestCreateSchema,
   type StaffingRequestCreateInput,
@@ -19,6 +17,8 @@ import { apiFetch } from '@/lib/api';
 import { TurnstileField } from '@/components/TurnstileField';
 
 export function StaffingRequestForm() {
+  const t = useTranslations('companies.form');
+  const tCommon = useTranslations('common');
   const [selectedSkills, setSelectedSkills] = React.useState<string[]>(['Playwright']);
   const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
   const {
@@ -52,12 +52,12 @@ export function StaffingRequestForm() {
         method: 'POST',
         body: JSON.stringify(data),
       });
-      toast.success('Votre demande de renfort a bien été enregistrée. Nous vous répondons sous 24 h.');
+      toast.success(t('successToast'));
       reset();
       setSelectedSkills(['Playwright']);
       setTurnstileResetKey((k) => k + 1);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de l’envoi');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
@@ -67,20 +67,20 @@ export function StaffingRequestForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">Entreprise *</label>
+          <label className="block text-sm font-medium">{t('companyLabel')}</label>
           <input
             {...register('companyName')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="Ex: FinTech Paris"
+            placeholder={t('companyPlaceholder')}
           />
           {errors.companyName && <p className="mt-1 text-xs text-rose-500">{errors.companyName.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium">Contact *</label>
+          <label className="block text-sm font-medium">{t('contactLabel')}</label>
           <input
             {...register('contactName')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="Prénom Nom"
+            placeholder={t('contactPlaceholder')}
           />
           {errors.contactName && <p className="mt-1 text-xs text-rose-500">{errors.contactName.message}</p>}
         </div>
@@ -88,56 +88,62 @@ export function StaffingRequestForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">E-mail professionnel *</label>
+          <label className="block text-sm font-medium">{t('emailLabel')}</label>
           <input
             type="email"
             {...register('email')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="nom@entreprise.fr"
+            placeholder={t('emailPlaceholder')}
           />
           {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium">Téléphone</label>
+          <label className="block text-sm font-medium">{t('phoneLabel')}</label>
           <input
             {...register('phone')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="+33 6 ..."
+            placeholder={t('phonePlaceholder')}
           />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="block text-sm font-medium">Profil recherché *</label>
+          <label className="block text-sm font-medium">{t('roleLabel')}</label>
           <select
             {...register('roleNeeded')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           >
             {QA_ROLES.map((r) => (
-              <option key={r} value={r}>{QA_ROLE_LABELS[r]}</option>
+              <option key={r} value={r}>
+                {tCommon(`roles.${r}`)}
+              </option>
             ))}
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium">Durée *</label>
+          <label className="block text-sm font-medium">{t('durationLabel')}</label>
           <select
             {...register('duration')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           >
             {JOB_DURATIONS.map((d) => (
-              <option key={d} value={d}>{JOB_DURATION_LABELS[d]}</option>
+              <option key={d} value={d}>
+                {tCommon(`durations.${d}`)}
+              </option>
             ))}
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium">Mode *</label>
+          <label className="block text-sm font-medium">{t('modeLabel')}</label>
           <select
             {...register('mode')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           >
             {JOB_MODES.map((m) => (
-              <option key={m} value={m}>{JOB_MODE_LABELS[m]}</option>
+              <option key={m} value={m}>
+                {tCommon(`modes.${m}`)}
+              </option>
             ))}
           </select>
         </div>
@@ -145,26 +151,26 @@ export function StaffingRequestForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">Date de début souhaitée *</label>
+          <label className="block text-sm font-medium">{t('startDateLabel')}</label>
           <input
             {...register('startDate')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="Ex: Dès que possible / 15 janvier"
+            placeholder={t('startDatePlaceholder')}
           />
           {errors.startDate && <p className="mt-1 text-xs text-rose-500">{errors.startDate.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium">Localisation</label>
+          <label className="block text-sm font-medium">{t('locationLabel')}</label>
           <input
             {...register('location')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="Paris, Lyon, Remote..."
+            placeholder={t('locationPlaceholder')}
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Compétences clés *</label>
+        <label className="block text-sm font-medium">{t('skillsLabel')}</label>
         <div className="mt-2 flex flex-wrap gap-2">
           {SKILLS.slice(0, 14).map((skill) => {
             const active = selectedSkills.includes(skill);
@@ -188,12 +194,12 @@ export function StaffingRequestForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Contexte du projet *</label>
+        <label className="block text-sm font-medium">{t('contextLabel')}</label>
         <textarea
           rows={4}
           {...register('context')}
           className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-          placeholder="Stack technique, taille de l’équipe, enjeux qualité..."
+          placeholder={t('contextPlaceholder')}
         />
         {errors.context && <p className="mt-1 text-xs text-rose-500">{errors.context.message}</p>}
       </div>
@@ -205,10 +211,7 @@ export function StaffingRequestForm() {
 
       <label className="flex items-start gap-2 text-xs text-muted-foreground">
         <input type="checkbox" {...register('rgpdConsent')} className="mt-0.5 rounded" />
-        <span>
-          J’accepte que mes données soient traitées par QA Pro Consulting pour répondre à ma demande
-          (conservation 36 mois, conformément à la politique RGPD).
-        </span>
+        <span>{t('rgpd')}</span>
       </label>
       {errors.rgpdConsent && <p className="text-xs text-rose-500">{errors.rgpdConsent.message}</p>}
 
@@ -217,7 +220,7 @@ export function StaffingRequestForm() {
         disabled={isSubmitting}
         className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
       >
-        {isSubmitting ? 'Envoi en cours…' : 'Envoyer la demande de renfort'}
+        {isSubmitting ? tCommon('sending') : t('submit')}
       </button>
     </form>
   );

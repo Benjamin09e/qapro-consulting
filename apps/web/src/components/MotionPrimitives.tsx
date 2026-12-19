@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { QUALIOPI_V10 } from '@qapro/shared';
 
 export function FadeIn({
@@ -53,6 +54,7 @@ export function AnimatedCounter({ target, suffix = '' }: { target: number; suffi
 }
 
 export function QualiopiCountdown() {
+  const t = useTranslations('countdown');
   const [timeLeft, setTimeLeft] = React.useState<{
     days: number;
     hours: number;
@@ -74,22 +76,22 @@ export function QualiopiCountdown() {
   }, []);
 
   if (!timeLeft) {
-    return <span className="text-sm text-muted-foreground">Calcul en cours…</span>;
+    return <span className="text-sm text-muted-foreground">{t('calculating')}</span>;
   }
 
   return (
-    <div className="flex items-center gap-3 font-mono text-sm sm:text-base" aria-label="Compte à rebours vers le 1er janvier 2027">
+    <div className="flex items-center gap-3 font-mono text-sm sm:text-base" aria-label={t('ariaLabel')}>
       <div className="rounded-lg bg-primary/10 px-3 py-1.5 text-center">
         <span className="font-bold text-primary">{timeLeft.days}</span>
-        <span className="ml-1 text-xs text-muted-foreground">j</span>
+        <span className="ml-1 text-xs text-muted-foreground">{t('days')}</span>
       </div>
       <div className="rounded-lg bg-primary/10 px-3 py-1.5 text-center">
         <span className="font-bold text-primary">{timeLeft.hours}</span>
-        <span className="ml-1 text-xs text-muted-foreground">h</span>
+        <span className="ml-1 text-xs text-muted-foreground">{t('hours')}</span>
       </div>
       <div className="rounded-lg bg-primary/10 px-3 py-1.5 text-center">
         <span className="font-bold text-primary">{timeLeft.minutes}</span>
-        <span className="ml-1 text-xs text-muted-foreground">min</span>
+        <span className="ml-1 text-xs text-muted-foreground">{t('minutes')}</span>
       </div>
     </div>
   );

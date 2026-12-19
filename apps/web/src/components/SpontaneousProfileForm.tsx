@@ -1,19 +1,16 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import {
-  JOB_MODES,
-  JOB_MODE_LABELS,
-  QA_ROLES,
-  QA_ROLE_LABELS,
-  SKILLS,
-} from '@qapro/shared';
+import { JOB_MODES, QA_ROLES, SKILLS } from '@qapro/shared';
 import { Button, Input } from '@qapro/ui';
 import { API_URL } from '@/lib/api';
 import { TurnstileField } from '@/components/TurnstileField';
 
 export function SpontaneousProfileForm() {
+  const t = useTranslations('jobs.spontaneousForm');
+  const tCommon = useTranslations('common');
   const [selectedSkills, setSelectedSkills] = React.useState<string[]>(['Playwright']);
   const [turnstileToken, setTurnstileToken] = React.useState('');
   const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
@@ -28,7 +25,7 @@ export function SpontaneousProfileForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (selectedSkills.length === 0) {
-      toast.error('Sélectionnez au moins une compétence.');
+      toast.error(t('skillsRequiredError'));
       return;
     }
 
@@ -48,15 +45,15 @@ export function SpontaneousProfileForm() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || 'Erreur lors de l’envoi du profil');
+        throw new Error(body.error || t('errorFallback'));
       }
-      toast.success('Profil spontané enregistré ! Notre équipe vous recontactera.');
+      toast.success(t('successToast'));
       form.reset();
       setSelectedSkills(['Playwright']);
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de l’envoi');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     } finally {
       setSubmitting(false);
     }
@@ -68,24 +65,30 @@ export function SpontaneousProfileForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">Nom complet *</label>
-          <Input name="fullName" required minLength={2} className="mt-1" placeholder="Prénom Nom" />
+          <label className="block text-sm font-medium">{t('fullNameLabel')}</label>
+          <Input
+            name="fullName"
+            required
+            minLength={2}
+            className="mt-1"
+            placeholder={t('fullNamePlaceholder')}
+          />
         </div>
         <div>
-          <label className="block text-sm font-medium">E-mail *</label>
+          <label className="block text-sm font-medium">{t('emailLabel')}</label>
           <Input
             name="email"
             type="email"
             required
             className="mt-1"
-            placeholder="consultant@email.fr"
+            placeholder={t('emailPlaceholder')}
           />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="block text-sm font-medium">Profil QA *</label>
+          <label className="block text-sm font-medium">{t('roleLabel')}</label>
           <select
             name="role"
             defaultValue="automation_engineer"
@@ -93,23 +96,23 @@ export function SpontaneousProfileForm() {
           >
             {QA_ROLES.map((r) => (
               <option key={r} value={r}>
-                {QA_ROLE_LABELS[r]}
+                {tCommon(`roles.${r}`)}
               </option>
             ))}
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium">Localisation *</label>
+          <label className="block text-sm font-medium">{t('locationLabel')}</label>
           <Input
             name="location"
             required
             minLength={2}
             className="mt-1"
-            placeholder="Paris, Lyon, Remote…"
+            placeholder={t('locationPlaceholder')}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Mode souhaité *</label>
+          <label className="block text-sm font-medium">{t('modeLabel')}</label>
           <select
             name="mode"
             defaultValue="hybrid"
@@ -117,7 +120,7 @@ export function SpontaneousProfileForm() {
           >
             {JOB_MODES.map((m) => (
               <option key={m} value={m}>
-                {JOB_MODE_LABELS[m]}
+                {tCommon(`modes.${m}`)}
               </option>
             ))}
           </select>
@@ -126,15 +129,15 @@ export function SpontaneousProfileForm() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="block text-sm font-medium">TJM souhaité (€/j)</label>
+          <label className="block text-sm font-medium">{t('tjmLabel')}</label>
           <Input name="tjmExpected" type="number" min={150} max={3000} className="mt-1" />
         </div>
         <div>
-          <label className="block text-sm font-medium">Disponibilité</label>
-          <Input name="availability" className="mt-1" placeholder="Immédiate, 1 mois…" />
+          <label className="block text-sm font-medium">{t('availabilityLabel')}</label>
+          <Input name="availability" className="mt-1" placeholder={t('availabilityPlaceholder')} />
         </div>
         <div>
-          <label className="block text-sm font-medium">LinkedIn</label>
+          <label className="block text-sm font-medium">{t('linkedinLabel')}</label>
           <Input
             name="linkedinUrl"
             type="url"
@@ -145,7 +148,7 @@ export function SpontaneousProfileForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Compétences clés *</label>
+        <label className="block text-sm font-medium">{t('skillsLabel')}</label>
         <div className="mt-2 flex flex-wrap gap-2">
           {SKILLS.slice(0, 16).map((skill) => {
             const active = selectedSkills.includes(skill);
@@ -168,7 +171,7 @@ export function SpontaneousProfileForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium">CV (PDF optionnel, max 5 Mo)</label>
+        <label className="block text-sm font-medium">{t('cvLabel')}</label>
         <input
           name="cv"
           type="file"
@@ -178,13 +181,13 @@ export function SpontaneousProfileForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Présentation / missions recherchées</label>
+        <label className="block text-sm font-medium">{t('summaryLabel')}</label>
         <textarea
           name="summary"
           rows={3}
           maxLength={2000}
           className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-          placeholder="Expériences clés, secteurs souhaités, certifications ISTQB…"
+          placeholder={t('summaryPlaceholder')}
         />
       </div>
 
@@ -192,14 +195,11 @@ export function SpontaneousProfileForm() {
 
       <label className="flex items-start gap-2 text-xs text-muted-foreground">
         <input type="checkbox" name="rgpdConsent" value="true" required className="mt-0.5 rounded" />
-        <span>
-          J’accepte la conservation de mon profil et de mon CV pendant 24 mois et mon droit de
-          suppression sur simple demande (RGPD).
-        </span>
+        <span>{t('rgpd')}</span>
       </label>
 
       <Button type="submit" disabled={submitting} size="lg" className="w-full">
-        {submitting ? 'Envoi en cours…' : 'Déposer mon profil spontané'}
+        {submitting ? tCommon('sending') : t('submit')}
       </Button>
     </form>
   );

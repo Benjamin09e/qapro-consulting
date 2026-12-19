@@ -9,7 +9,7 @@ import {
   GraduationCap,
   ShieldAlert,
 } from 'lucide-react';
-import { JOB_MODE_LABELS, QUALIOPI_DISCLAIMER, type JobDTO, type PaginatedResponse } from '@qapro/shared';
+import type { JobDTO, PaginatedResponse } from '@qapro/shared';
 import { Badge, Card } from '@qapro/ui';
 import { API_URL } from '@/lib/api';
 import { AnimatedCounter, FadeIn, QualiopiCountdown } from '@/components/MotionPrimitives';
@@ -28,8 +28,12 @@ async function getLatestJobs(): Promise<JobDTO[]> {
 }
 
 export default async function HomePage() {
-  const t = await getTranslations('hero');
-  const jobs = await getLatestJobs();
+  const [tHero, tHome, tCommon, jobs] = await Promise.all([
+    getTranslations('hero'),
+    getTranslations('home'),
+    getTranslations('common'),
+    getLatestJobs(),
+  ]);
 
   return (
     <div className="space-y-20 pb-20">
@@ -38,10 +42,10 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="mx-auto max-w-3xl text-center">
             <Badge variant="secondary" className="mb-4 px-3 py-1 text-xs">
-              {t('badge')}
+              {tHero('badge')}
             </Badge>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{t('title')}</h1>
-            <p className="mt-5 text-base text-muted-foreground sm:text-lg">{t('subtitle')}</p>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{tHero('title')}</h1>
+            <p className="mt-5 text-base text-muted-foreground sm:text-lg">{tHero('subtitle')}</p>
           </FadeIn>
 
           {/* 3 Pathways */}
@@ -52,17 +56,16 @@ export default async function HomePage() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Building2 className="h-5 w-5" />
                   </div>
-                  <h2 className="mt-4 text-xl font-bold">Entreprises (projets IT)</h2>
+                  <h2 className="mt-4 text-xl font-bold">{tHome('pathways.companiesTitle')}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Besoin d’un renfort en test fonctionnel, automatisation, performance ou sécurité ?
-                    Exprimez votre besoin en 2 minutes.
+                    {tHome('pathways.companiesDesc')}
                   </p>
                 </div>
                 <Link
                   href="/entreprises"
                   className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                 >
-                  Demander un consultant <ArrowRight className="h-4 w-4" />
+                  {tHome('pathways.companiesCta')} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Card>
             </FadeIn>
@@ -73,17 +76,16 @@ export default async function HomePage() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Briefcase className="h-5 w-5" />
                   </div>
-                  <h2 className="mt-4 text-xl font-bold">Consultants QA / Test</h2>
+                  <h2 className="mt-4 text-xl font-bold">{tHome('pathways.consultantsTitle')}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Consultez nos missions qualifiées (TJM transparent, télétravail) et postulez en
-                    un clic avec votre CV PDF.
+                    {tHome('pathways.consultantsDesc')}
                   </p>
                 </div>
                 <Link
                   href="/emplois"
                   className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                 >
-                  Voir les offres d’emploi <ArrowRight className="h-4 w-4" />
+                  {tHome('pathways.consultantsCta')} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Card>
             </FadeIn>
@@ -94,17 +96,16 @@ export default async function HomePage() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <GraduationCap className="h-5 w-5" />
                   </div>
-                  <h2 className="mt-4 text-xl font-bold">Organismes & CFA</h2>
+                  <h2 className="mt-4 text-xl font-bold">{tHome('pathways.qualiopiTitle')}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Préparez l’audit Qualiopi V10 : 33 indicateurs décryptés, auto-évaluation et
-                    relevé gratuit de votre site sous 48 h.
+                    {tHome('pathways.qualiopiDesc')}
                   </p>
                 </div>
                 <Link
                   href="/qualiopi#releve"
                   className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
                 >
-                  Relevé gratuit sous 48 h <ArrowRight className="h-4 w-4" />
+                  {tHome('pathways.qualiopiCta')} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Card>
             </FadeIn>
@@ -118,25 +119,28 @@ export default async function HomePage() {
           <Card className="grid gap-6 p-6 sm:p-8 lg:grid-cols-4 lg:items-center">
             <div>
               <p className="text-3xl font-extrabold text-primary">
-                <AnimatedCounter target={33} /> indicateurs V10
+                <AnimatedCounter target={33} />
+                {tHome('stats.indicatorsSuffix')}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">Référentiel national qualité</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tHome('stats.indicatorsSub')}</p>
             </div>
             <div>
               <p className="text-3xl font-extrabold text-primary">
-                Relevé sous <AnimatedCounter target={48} suffix=" h" />
+                {tHome('stats.reviewPrefix')}
+                <AnimatedCounter target={48} suffix={tHome('stats.reviewSuffix')} />
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">Diagnostic gratuit de votre site</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tHome('stats.reviewSub')}</p>
             </div>
             <div>
               <p className="text-3xl font-extrabold text-primary">
-                <AnimatedCounter target={6} /> profils QA
+                <AnimatedCounter target={6} />
+                {tHome('stats.profilesSuffix')}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">Du testeur fonctionnel au QA Manager</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tHome('stats.profilesSub')}</p>
             </div>
             <div className="flex flex-col gap-1.5 border-t border-border pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <Clock className="h-3.5 w-3.5 text-primary" /> Audit obligatoire V10 (1er janv. 2027)
+                <Clock className="h-3.5 w-3.5 text-primary" /> {tHome('stats.countdownLabel')}
               </span>
               <QualiopiCountdown />
             </div>
@@ -148,23 +152,21 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold sm:text-3xl">Dernières offres d’emploi en direct</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Missions QA & Test sélectionnées pour nos consultants.
-            </p>
+            <h2 className="text-2xl font-bold sm:text-3xl">{tHome('latestJobs.title')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{tHome('latestJobs.subtitle')}</p>
           </div>
           <Link href="/emplois" className="text-sm font-semibold text-primary hover:underline">
-            Toutes les offres →
+            {tHome('latestJobs.allCta')}
           </Link>
         </div>
 
         {jobs.length === 0 ? (
           <Card className="mt-6 p-8 text-center text-sm text-muted-foreground">
-            Aucune offre publiée pour le moment ou API hors ligne. Consultez la page{' '}
+            {tHome('latestJobs.emptyPrefix')}
             <Link href="/emplois" className="font-semibold text-primary underline">
-              Emplois
-            </Link>{' '}
-            ou déposez votre profil spontané.
+              {tHome('latestJobs.emptyLink')}
+            </Link>
+            {tHome('latestJobs.emptySuffix')}
           </Card>
         ) : (
           <div className="mt-6 grid gap-6 md:grid-cols-3">
@@ -172,9 +174,9 @@ export default async function HomePage() {
               <Card key={job._id} className="flex flex-col justify-between p-6">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="secondary">{JOB_MODE_LABELS[job.mode]}</Badge>
+                    <Badge variant="secondary">{tCommon(`modes.${job.mode}`)}</Badge>
                     <span className="text-xs font-semibold text-primary">
-                      {job.tjmMin}–{job.tjmMax} €/j
+                      {job.tjmMin}–{job.tjmMax} {tCommon('perDay')}
                     </span>
                   </div>
                   <h3 className="mt-3 text-lg font-bold">{job.title}</h3>
@@ -191,7 +193,7 @@ export default async function HomePage() {
                   href={`/emplois/${job.slug}`}
                   className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                 >
-                  Voir la mission <ArrowRight className="h-4 w-4" />
+                  {tHome('latestJobs.viewMission')} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Card>
             ))}
@@ -203,7 +205,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
           <ShieldAlert className="h-5 w-5 shrink-0" />
-          <span>{QUALIOPI_DISCLAIMER}</span>
+          <span>{tCommon('disclaimer')}</span>
           <CheckCircle2 className="ml-auto hidden h-5 w-5 shrink-0 sm:block" />
         </div>
       </section>

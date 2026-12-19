@@ -1,16 +1,14 @@
 'use client';
 
 import * as React from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   APPLICATION_STATUSES,
   JOB_DURATIONS,
-  JOB_DURATION_LABELS,
   JOB_MODES,
-  JOB_MODE_LABELS,
   LEAD_STATUSES,
   MESSAGE_STATUSES,
-  QA_ROLE_LABELS,
   SITE_AUDIT_STATUSES,
   type ApplicationDTO,
   type ApplicationStatus,
@@ -47,6 +45,11 @@ type PopulatedApplication = Omit<ApplicationDTO, 'jobId'> & {
 };
 
 export default function AdminPage() {
+  const t = useTranslations('admin');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  const dateLocale = locale === 'en' ? 'en-US' : 'fr-FR';
+
   const [authenticated, setAuthenticated] = React.useState(false);
   const [checkingAuth, setCheckingAuth] = React.useState(true);
   const [email, setEmail] = React.useState('admin@qapro-consulting.fr');
@@ -79,7 +82,7 @@ export default function AdminPage() {
     status: JobStatus;
   }>({
     title: '',
-    location: 'Paris / Hybride',
+    location: 'Paris / Hybrid',
     duration: JOB_DURATIONS[1],
     mode: JOB_MODES[1],
     tjmMin: 500,
@@ -115,10 +118,10 @@ export default function AdminPage() {
       setLeads(ld);
       setMessages(msg);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Session expirée');
+      toast.error(err instanceof Error ? err.message : t('sessionExpired'));
       setAuthenticated(false);
     }
-  }, []);
+  }, [t]);
 
   React.useEffect(() => {
     apiFetch('/auth/me')
@@ -147,7 +150,7 @@ export default function AdminPage() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || `Erreur téléchargement (${res.status})`);
+        throw new Error(body.error || `Error (${res.status})`);
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -159,7 +162,7 @@ export default function AdminPage() {
       a.remove();
       URL.revokeObjectURL(url);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors du téléchargement');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     } finally {
       setExporting(null);
     }
@@ -174,20 +177,20 @@ export default function AdminPage() {
       });
       setPassword('');
       setAuthenticated(true);
-      toast.success('Connexion réussie');
+      toast.success(t('loginSuccess'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Identifiants invalides');
+      toast.error(err instanceof Error ? err.message : t('loginError'));
     }
   };
 
   const handleLogout = async () => {
     await apiFetch('/auth/logout', { method: 'POST' }).catch(() => undefined);
     setAuthenticated(false);
-    toast.success('Déconnecté');
+    toast.success(t('loggedOut'));
   };
 
   const handleRgpdPurge = async () => {
-    if (!window.confirm('Lancer la purge RGPD des données expirées (12 / 24 / 36 mois) ?')) return;
+    if (!window.confirm(t('rgpdPurge.confirm'))) return;
     setPurging(true);
     try {
       const res = await apiFetch<{
@@ -200,10 +203,10 @@ export default function AdminPage() {
         };
       }>('/admin/rgpd/purge', { method: 'POST' });
       const total = Object.values(res.purged).reduce((a, b) => a + b, 0);
-      toast.success(`Purge RGPD terminée : ${total} enregistrement(s) expiré(s) supprimé(s).`);
+      toast.success(t('rgpdPurge.success', { total }));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la purge RGPD');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     } finally {
       setPurging(false);
     }
@@ -212,7 +215,7 @@ export default function AdminPage() {
   const handleCreateJob = async (e: React.FormEvent) => {
     e.preventDefault();
     if (Number(jobForm.tjmMax) < Number(jobForm.tjmMin)) {
-      toast.error('Le TJM maximum doit être supérieur ou égal au TJM minimum.');
+      toast.error(t('jobs.tjmError'));
       return;
     }
     setJobSubmitting(true);
@@ -233,10 +236,10 @@ export default function AdminPage() {
       setJobs((prev) => [created, ...prev]);
       setShowJobForm(false);
       setJobForm((prev) => ({ ...prev, title: '', description: '' }));
-      toast.success('Offre publiée avec succès');
+      toast.success(t('jobs.createdToast'));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la création');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     } finally {
       setJobSubmitting(false);
     }
@@ -250,22 +253,22 @@ export default function AdminPage() {
         body: JSON.stringify({ status: nextStatus }),
       });
       setJobs((prev) => prev.map((j) => (j._id === updated._id ? updated : j)));
-      toast.success(`Statut mis à jour : ${nextStatus}`);
+      toast.success(t('jobs.statusToast', { status: nextStatus }));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
   const handleDeleteJob = async (job: JobDTO) => {
-    if (!window.confirm(`Supprimer définitivement l’offre « ${job.title} » ?`)) return;
+    if (!window.confirm(t('jobs.deleteConfirm', { title: job.title }))) return;
     try {
       await apiFetch(`/admin/jobs/${job._id}`, { method: 'DELETE' });
       setJobs((prev) => prev.filter((j) => j._id !== job._id));
-      toast.success('Offre supprimée');
+      toast.success(t('jobs.deletedToast'));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la suppression');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
@@ -276,33 +279,33 @@ export default function AdminPage() {
         body: JSON.stringify({ status }),
       });
       setApplications((prev) => prev.map((a) => (a._id === id ? { ...a, status } : a)));
-      toast.success('Statut de candidature mis à jour');
+      toast.success(t('applications.statusToast'));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur de mise à jour');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
   const handleDeleteApplication = async (app: PopulatedApplication) => {
-    if (!window.confirm(`Supprimer la candidature et le CV de ${app.fullName} (RGPD) ?`)) return;
+    if (!window.confirm(t('applications.deleteConfirm', { name: app.fullName }))) return;
     try {
       await apiFetch(`/admin/applications/${app._id}`, { method: 'DELETE' });
       setApplications((prev) => prev.filter((a) => a._id !== app._id));
-      toast.success('Candidature et CV supprimés');
+      toast.success(t('applications.deletedToast'));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la suppression');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
   const handleDeleteProfile = async (profile: ProfileDTO) => {
-    if (!window.confirm(`Supprimer le profil spontané de ${profile.fullName} (RGPD) ?`)) return;
+    if (!window.confirm(t('profiles.deleteConfirm', { name: profile.fullName }))) return;
     try {
       await apiFetch(`/admin/profiles/${profile._id}`, { method: 'DELETE' });
       setProfiles((prev) => prev.filter((p) => p._id !== profile._id));
-      toast.success('Profil supprimé');
+      toast.success(t('profiles.deletedToast'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la suppression');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
@@ -315,12 +318,10 @@ export default function AdminPage() {
         method: 'PATCH',
         body: JSON.stringify(payload),
       });
-      toast.success(
-        payload.sendReport ? 'Relevé marqué livré et envoyé par e-mail' : 'Relevé mis à jour',
-      );
+      toast.success(payload.sendReport ? t('audits.deliveredToast') : t('audits.updatedToast'));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
@@ -331,10 +332,10 @@ export default function AdminPage() {
         body: JSON.stringify({ status }),
       });
       setLeads((prev) => prev.map((l) => (l._id === id ? { ...l, status } : l)));
-      toast.success('Statut de la demande mis à jour');
+      toast.success(t('leads.statusToast'));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur de mise à jour');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
@@ -345,17 +346,17 @@ export default function AdminPage() {
         body: JSON.stringify({ status }),
       });
       setMessages((prev) => prev.map((m) => (m._id === id ? { ...m, status } : m)));
-      toast.success('Statut du message mis à jour');
+      toast.success(t('messages.statusToast'));
       void loadAll();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur de mise à jour');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
   };
 
   if (checkingAuth) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-muted-foreground">
-        Vérification de la session…
+        {t('checkingSession')}
       </div>
     );
   }
@@ -364,13 +365,11 @@ export default function AdminPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <Card className="p-6 sm:p-8">
-          <h1 className="text-2xl font-bold">Back-office Admin</h1>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">
-            Connectez-vous pour gérer les offres, candidatures et relevés Qualiopi 48 h.
-          </p>
+          <h1 className="text-2xl font-bold">{t('loginTitle')}</h1>
+          <p className="mt-1 mb-6 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium">E-mail</label>
+              <label className="block text-sm font-medium">{t('emailLabel')}</label>
               <Input
                 type="email"
                 value={email}
@@ -380,7 +379,7 @@ export default function AdminPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium">Mot de passe</label>
+              <label className="block text-sm font-medium">{t('passwordLabel')}</label>
               <Input
                 type="password"
                 value={password}
@@ -390,7 +389,7 @@ export default function AdminPage() {
               />
             </div>
             <Button type="submit" className="w-full" size="lg">
-              Se connecter
+              {t('loginSubmit')}
             </Button>
           </form>
         </Card>
@@ -401,14 +400,14 @@ export default function AdminPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-extrabold">Back-office QA Pro Consulting</h1>
+        <h1 className="text-2xl font-extrabold">{t('title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              ['applications', 'CSV Candidatures'],
-              ['staffing-requests', 'CSV Renforts'],
-              ['site-audits', 'CSV Relevés 48h'],
-              ['profiles', 'CSV Profils'],
+              ['applications', t('exports.applications')],
+              ['staffing-requests', t('exports.staffingRequests')],
+              ['site-audits', t('exports.siteAudits')],
+              ['profiles', t('exports.profiles')],
             ] as const
           ).map(([resource, label]) => (
             <Button
@@ -420,7 +419,7 @@ export default function AdminPage() {
                 downloadAuthenticatedFile(`/admin/export/${resource}`, `${resource}.csv`, resource)
               }
             >
-              {exporting === resource ? 'Export…' : label}
+              {exporting === resource ? t('exporting') : label}
             </Button>
           ))}
           <Button
@@ -429,7 +428,7 @@ export default function AdminPage() {
             onClick={handleLogout}
             className="text-rose-600 hover:bg-rose-500/10"
           >
-            Déconnexion
+            {t('logout')}
           </Button>
         </div>
       </div>
@@ -437,13 +436,13 @@ export default function AdminPage() {
       <div className="flex flex-wrap gap-2">
         {(
           [
-            ['dashboard', 'Tableau de bord'],
-            ['audits', `Relevés 48h (${audits.length})`],
-            ['jobs', `Offres (${jobs.length})`],
-            ['applications', `Candidatures (${applications.length})`],
-            ['profiles', `Profils spontanés (${profiles.length})`],
-            ['leads', `Renforts (${leads.length})`],
-            ['messages', `Messages (${messages.length})`],
+            ['dashboard', t('tabs.dashboard')],
+            ['audits', t('tabs.audits', { count: audits.length })],
+            ['jobs', t('tabs.jobs', { count: jobs.length })],
+            ['applications', t('tabs.applications', { count: applications.length })],
+            ['profiles', t('tabs.profiles', { count: profiles.length })],
+            ['leads', t('tabs.leads', { count: leads.length })],
+            ['messages', t('tabs.messages', { count: messages.length })],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -463,49 +462,47 @@ export default function AdminPage() {
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Card className="p-4">
-              <p className="text-xs text-muted-foreground">Offres publiées</p>
+              <p className="text-xs text-muted-foreground">{t('kpis.jobsPublished')}</p>
               <p className="mt-1 text-2xl font-bold">{dashboard.kpis.jobsPublished}</p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs text-muted-foreground">Nouvelles candidatures</p>
+              <p className="text-xs text-muted-foreground">{t('kpis.applicationsNew')}</p>
               <p className="mt-1 text-2xl font-bold">{dashboard.kpis.applicationsNew}</p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs text-muted-foreground">Demandes renfort</p>
+              <p className="text-xs text-muted-foreground">{t('kpis.staffingNew')}</p>
               <p className="mt-1 text-2xl font-bold">{dashboard.kpis.staffingNew}</p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs text-muted-foreground">Relevés 48h en attente</p>
+              <p className="text-xs text-muted-foreground">{t('kpis.auditsPending')}</p>
               <p className="mt-1 text-2xl font-bold text-amber-600">{dashboard.kpis.auditsPending}</p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs text-muted-foreground">Messages non lus</p>
+              <p className="text-xs text-muted-foreground">{t('kpis.messagesNew')}</p>
               <p className="mt-1 text-2xl font-bold">{dashboard.kpis.messagesNew}</p>
             </Card>
           </div>
 
           <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <h2 className="text-sm font-bold">Conformité RGPD — Purge des données expirées</h2>
-              <p className="text-xs text-muted-foreground">
-                Supprime les CV/profils &gt; 24 mois, leads/audits &gt; 36 mois et messages &gt; 12 mois.
-              </p>
+              <h2 className="text-sm font-bold">{t('rgpdPurge.title')}</h2>
+              <p className="text-xs text-muted-foreground">{t('rgpdPurge.description')}</p>
             </div>
             <Button size="sm" variant="outline" disabled={purging} onClick={handleRgpdPurge}>
-              {purging ? 'Purge en cours…' : 'Exécuter la purge RGPD'}
+              {purging ? t('rgpdPurge.running') : t('rgpdPurge.button')}
             </Button>
           </Card>
 
           {dashboard.auditsUrgent.length > 0 && (
             <Card className="border-rose-500/40 bg-rose-500/5 p-5">
               <h2 className="text-sm font-bold text-rose-700 dark:text-rose-300">
-                Alerte échéance 48 h ({dashboard.auditsUrgent.length})
+                {t('urgentAlert', { count: dashboard.auditsUrgent.length })}
               </h2>
               <ul className="mt-2 space-y-1 text-xs">
                 {dashboard.auditsUrgent.map((a) => (
                   <li key={a._id}>
-                    <strong>{a.organizationName}</strong> ({a.websiteUrl}) — Échéance :{' '}
-                    {new Date(a.dueAt).toLocaleString('fr-FR')}
+                    <strong>{a.organizationName}</strong> ({a.websiteUrl}) — {t('dueLabel')}{' '}
+                    {new Date(a.dueAt).toLocaleString(dateLocale)}
                   </li>
                 ))}
               </ul>
@@ -532,13 +529,13 @@ export default function AdminPage() {
                       >
                         {a.websiteUrl}
                       </a>{' '}
-                      • {a.email} • Échéance : {new Date(a.dueAt).toLocaleString('fr-FR')}
+                      • {a.email} • {t('dueLabel')} {new Date(a.dueAt).toLocaleString(dateLocale)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={a.status === 'delivered' ? 'success' : 'warning'}>{a.status}</Badge>
                     <select
-                      aria-label={`Statut du relevé ${a.organizationName}`}
+                      aria-label={a.organizationName}
                       value={a.status}
                       onChange={(e) =>
                         handleUpdateAudit(a, { status: e.target.value as SiteAuditStatus })
@@ -560,7 +557,7 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setAuditReports((prev) => ({ ...prev, [a._id]: e.target.value }))
                   }
-                  placeholder="Rédigez le compte-rendu du relevé Qualiopi V10 à envoyer à l’organisme…"
+                  placeholder={t('audits.placeholder')}
                   className="w-full rounded-xl border border-border bg-background p-2.5 text-xs"
                 />
 
@@ -570,7 +567,7 @@ export default function AdminPage() {
                     variant="outline"
                     onClick={() => handleUpdateAudit(a, { reportSummary: draftReport })}
                   >
-                    Enregistrer le brouillon
+                    {t('audits.saveDraft')}
                   </Button>
                   <Button
                     size="sm"
@@ -583,7 +580,7 @@ export default function AdminPage() {
                       })
                     }
                   >
-                    Marquer livré & envoyer
+                    {t('audits.deliverAndSend')}
                   </Button>
                 </div>
               </Card>
@@ -595,9 +592,9 @@ export default function AdminPage() {
       {tab === 'jobs' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">Gestion des offres</h2>
+            <h2 className="text-lg font-bold">{t('jobs.heading')}</h2>
             <Button size="sm" onClick={() => setShowJobForm((v) => !v)}>
-              {showJobForm ? 'Fermer' : '+ Nouvelle offre'}
+              {showJobForm ? t('jobs.close') : t('jobs.newJob')}
             </Button>
           </div>
 
@@ -605,17 +602,17 @@ export default function AdminPage() {
             <Card className="p-5">
               <form onSubmit={handleCreateJob} className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium">Titre du poste *</label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.titleLabel')}</label>
                   <Input
                     required
                     minLength={3}
-                    placeholder="Ex: Lead QA Automation Playwright"
+                    placeholder={t('jobs.titlePlaceholder')}
                     value={jobForm.title}
                     onChange={(e) => setJobForm((p) => ({ ...p, title: e.target.value }))}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">Localisation *</label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.locationLabel')}</label>
                   <Input
                     required
                     value={jobForm.location}
@@ -623,9 +620,7 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">
-                    Compétences (séparées par des virgules) *
-                  </label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.skillsLabel')}</label>
                   <Input
                     required
                     value={jobForm.skills}
@@ -633,7 +628,7 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">Durée</label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.durationLabel')}</label>
                   <select
                     className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
                     value={jobForm.duration}
@@ -643,13 +638,13 @@ export default function AdminPage() {
                   >
                     {JOB_DURATIONS.map((d) => (
                       <option key={d} value={d}>
-                        {JOB_DURATION_LABELS[d]}
+                        {tCommon(`durations.${d}`)}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">Mode</label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.modeLabel')}</label>
                   <select
                     className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
                     value={jobForm.mode}
@@ -659,13 +654,13 @@ export default function AdminPage() {
                   >
                     {JOB_MODES.map((m) => (
                       <option key={m} value={m}>
-                        {JOB_MODE_LABELS[m]}
+                        {tCommon(`modes.${m}`)}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">TJM Min (€/j)</label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.tjmMinLabel')}</label>
                   <Input
                     type="number"
                     min={150}
@@ -676,7 +671,7 @@ export default function AdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">TJM Max (€/j)</label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.tjmMaxLabel')}</label>
                   <Input
                     type="number"
                     min={150}
@@ -687,25 +682,23 @@ export default function AdminPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium">
-                    Description (min 20 caractères) *
-                  </label>
+                  <label className="mb-1 block text-xs font-medium">{t('jobs.descLabel')}</label>
                   <textarea
                     required
                     minLength={20}
                     rows={4}
                     className="w-full rounded-xl border border-border bg-background p-3 text-sm"
-                    placeholder="Contexte de la mission, responsabilités QA, stack technique..."
+                    placeholder={t('jobs.descPlaceholder')}
                     value={jobForm.description}
                     onChange={(e) => setJobForm((p) => ({ ...p, description: e.target.value }))}
                   />
                 </div>
                 <div className="sm:col-span-2 flex justify-end gap-2">
                   <Button type="button" variant="outline" onClick={() => setShowJobForm(false)}>
-                    Annuler
+                    {t('jobs.cancel')}
                   </Button>
                   <Button type="submit" disabled={jobSubmitting}>
-                    {jobSubmitting ? 'Publication...' : 'Publier l’offre'}
+                    {jobSubmitting ? t('jobs.publishing') : t('jobs.publish')}
                   </Button>
                 </div>
               </form>
@@ -718,7 +711,8 @@ export default function AdminPage() {
                 <div>
                   <p className="font-bold">{j.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    {j.location} • {JOB_MODE_LABELS[j.mode]} • {j.tjmMin}–{j.tjmMax} €/j
+                    {j.location} • {tCommon(`modes.${j.mode}`)} • {j.tjmMin}–{j.tjmMax}{' '}
+                    {tCommon('perDay')}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -726,10 +720,10 @@ export default function AdminPage() {
                     {j.status}
                   </Badge>
                   <Button size="sm" variant="outline" onClick={() => handleToggleJobStatus(j)}>
-                    {j.status === 'published' ? 'Passer en brouillon' : 'Publier'}
+                    {j.status === 'published' ? t('jobs.toDraft') : t('jobs.toPublish')}
                   </Button>
                   <Button size="sm" variant="danger" onClick={() => handleDeleteJob(j)}>
-                    Supprimer
+                    {t('jobs.delete')}
                   </Button>
                 </div>
               </Card>
@@ -754,15 +748,19 @@ export default function AdminPage() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {app.email}
-                    {app.tjmExpected ? ` • TJM : ${app.tjmExpected} €/j` : ''}
-                    {app.availability ? ` • Dispo : ${app.availability}` : ''} • CV :{' '}
-                    {app.cvOriginalName}
+                    {app.tjmExpected
+                      ? ` • ${t('applications.tjmPrefix')} ${app.tjmExpected} ${tCommon('perDay')}`
+                      : ''}
+                    {app.availability
+                      ? ` • ${t('applications.availabilityPrefix')} ${app.availability}`
+                      : ''}{' '}
+                    • {t('applications.cvPrefix')} {app.cvOriginalName}
                   </p>
                   {app.message && <p className="text-xs text-foreground/80">{app.message}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
-                    aria-label={`Statut candidature ${app.fullName}`}
+                    aria-label={app.fullName}
                     value={app.status}
                     onChange={(e) =>
                       handleApplicationStatus(app._id, e.target.value as ApplicationStatus)
@@ -787,10 +785,12 @@ export default function AdminPage() {
                       )
                     }
                   >
-                    {exporting === `cv-${app._id}` ? 'Téléchargement…' : 'Télécharger CV'}
+                    {exporting === `cv-${app._id}`
+                      ? t('applications.downloading')
+                      : t('applications.downloadCv')}
                   </Button>
                   <Button size="sm" variant="danger" onClick={() => handleDeleteApplication(app)}>
-                    Supprimer (RGPD)
+                    {t('applications.deleteRgpd')}
                   </Button>
                 </div>
               </Card>
@@ -803,7 +803,7 @@ export default function AdminPage() {
         <div className="space-y-3">
           {profiles.length === 0 ? (
             <Card className="p-6 text-center text-sm text-muted-foreground">
-              Aucun profil spontané enregistré pour le moment.
+              {t('profiles.empty')}
             </Card>
           ) : (
             profiles.map((p) => (
@@ -812,12 +812,14 @@ export default function AdminPage() {
                   <p className="font-bold">
                     {p.fullName}{' '}
                     <span className="font-normal text-muted-foreground">
-                      — {QA_ROLE_LABELS[p.role as QaRole] ?? p.role}
+                      — {tCommon(`roles.${p.role as QaRole}`)}
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {p.email} • {p.location} • {JOB_MODE_LABELS[p.mode as JobMode] ?? p.mode}
-                    {p.tjmExpected ? ` • TJM : ${p.tjmExpected} €/j` : ''}
+                    {p.email} • {p.location} • {tCommon(`modes.${p.mode as JobMode}`)}
+                    {p.tjmExpected
+                      ? ` • ${t('applications.tjmPrefix')} ${p.tjmExpected} ${tCommon('perDay')}`
+                      : ''}
                   </p>
                   <div className="flex flex-wrap gap-1 pt-1">
                     {p.skills.map((s) => (
@@ -842,11 +844,13 @@ export default function AdminPage() {
                         )
                       }
                     >
-                      {exporting === `profile-cv-${p._id}` ? 'Téléchargement…' : 'Télécharger CV'}
+                      {exporting === `profile-cv-${p._id}`
+                        ? t('applications.downloading')
+                        : t('applications.downloadCv')}
                     </Button>
                   )}
                   <Button size="sm" variant="danger" onClick={() => handleDeleteProfile(p)}>
-                    Supprimer (RGPD)
+                    {t('applications.deleteRgpd')}
                   </Button>
                 </div>
               </Card>
@@ -865,15 +869,15 @@ export default function AdminPage() {
                     {l.companyName} ({l.contactName})
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {l.email} • {QA_ROLE_LABELS[l.roleNeeded as QaRole] ?? l.roleNeeded} • Démarrage
-                    : {l.startDate}
+                    {l.email} • {tCommon(`roles.${l.roleNeeded as QaRole}`)} •{' '}
+                    {t('leads.startPrefix')} {l.startDate}
                     {l.location ? ` • ${l.location}` : ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge>{l.status}</Badge>
                   <select
-                    aria-label={`Statut renfort ${l.companyName}`}
+                    aria-label={l.companyName}
                     value={l.status}
                     onChange={(e) => handleLeadStatus(l._id, e.target.value as LeadStatus)}
                     className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs"
@@ -900,13 +904,13 @@ export default function AdminPage() {
                 <div>
                   <p className="font-bold">{m.subject}</p>
                   <p className="text-xs text-muted-foreground">
-                    {m.fullName} ({m.email}) • Profil : {m.profile}
+                    {m.fullName} ({m.email}) • {t('messages.profilePrefix')} {m.profile}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge>{m.status}</Badge>
                   <select
-                    aria-label={`Statut message ${m.subject}`}
+                    aria-label={m.subject}
                     value={m.status}
                     onChange={(e) => handleMessageStatus(m._id, e.target.value as MessageStatus)}
                     className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs"

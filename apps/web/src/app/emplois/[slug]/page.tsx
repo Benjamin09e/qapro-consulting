@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import {
-  COMPANY,
-  JOB_DURATION_LABELS,
-  JOB_MODE_LABELS,
-  type JobDTO,
-} from '@qapro/shared';
+import { getTranslations } from 'next-intl/server';
+import { COMPANY, type JobDTO } from '@qapro/shared';
 import { Badge, Card } from '@qapro/ui';
 import { API_URL, SITE_URL } from '@/lib/api';
 import { ApplicationForm } from '@/components/ApplicationForm';
@@ -26,9 +22,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, t] = await Promise.all([params, getTranslations('jobs.detail')]);
   const job = await getJob(slug);
-  if (!job) return { title: 'Offre introuvable' };
+  if (!job) return { title: t('notFoundTitle') };
   return {
     title: job.title,
     description: job.description.slice(0, 155),
@@ -40,7 +36,11 @@ export default async function JobDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, t, tCommon] = await Promise.all([
+    params,
+    getTranslations('jobs.detail'),
+    getTranslations('common'),
+  ]);
   const job = await getJob(slug);
   if (!job) notFound();
 
@@ -74,26 +74,28 @@ export default async function JobDetailPage({
       />
 
       <Link href="/emplois" className="text-sm font-medium text-primary hover:underline">
-        ← Retour aux offres
+        {t('backToJobs')}
       </Link>
 
       <Card className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{JOB_MODE_LABELS[job.mode]}</Badge>
-          <Badge variant="outline">{JOB_DURATION_LABELS[job.duration]}</Badge>
+          <Badge variant="secondary">{tCommon(`modes.${job.mode}`)}</Badge>
+          <Badge variant="outline">{tCommon(`durations.${job.duration}`)}</Badge>
           <span className="ml-auto text-sm font-bold text-primary">
-            {job.tjmMin}–{job.tjmMax} €/j
+            {job.tjmMin}–{job.tjmMax} {tCommon('perDay')}
           </span>
         </div>
 
         <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl">{job.title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {job.location} {job.startDate ? `• Démarrage : ${job.startDate}` : ''}
+          {job.location} {job.startDate ? `• ${t('startDatePrefix')}${job.startDate}` : ''}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           {job.skills.map((s) => (
-            <Badge key={s} variant="outline">{s}</Badge>
+            <Badge key={s} variant="outline">
+              {s}
+            </Badge>
           ))}
         </div>
 
@@ -103,10 +105,8 @@ export default async function JobDetailPage({
       </Card>
 
       <Card className="p-6 sm:p-8">
-        <h2 className="text-xl font-bold">Postuler à cette mission</h2>
-        <p className="mt-1 mb-6 text-sm text-muted-foreground">
-          Joignez votre CV au format PDF (max 5 Mo).
-        </p>
+        <h2 className="text-xl font-bold">{t('applyTitle')}</h2>
+        <p className="mt-1 mb-6 text-sm text-muted-foreground">{t('applySubtitle')}</p>
         <ApplicationForm jobId={job._id} />
       </Card>
     </div>

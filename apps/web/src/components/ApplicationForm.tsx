@@ -1,11 +1,14 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { API_URL } from '@/lib/api';
 import { TurnstileField } from '@/components/TurnstileField';
 
 export function ApplicationForm({ jobId }: { jobId: string }) {
+  const t = useTranslations('jobs.applicationForm');
+  const tCommon = useTranslations('common');
   const [submitting, setSubmitting] = React.useState(false);
   const [turnstileToken, setTurnstileToken] = React.useState('');
   const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
@@ -27,14 +30,14 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || 'Erreur lors de la candidature');
+        throw new Error(body.error || t('errorFallback'));
       }
-      toast.success('Candidature envoyée avec succès !');
+      toast.success(t('successToast'));
       form.reset();
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de l’envoi');
+      toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     } finally {
       setSubmitting(false);
     }
@@ -45,7 +48,7 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">Nom complet *</label>
+          <label className="block text-sm font-medium">{t('fullNameLabel')}</label>
           <input
             name="fullName"
             required
@@ -53,7 +56,7 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">E-mail *</label>
+          <label className="block text-sm font-medium">{t('emailLabel')}</label>
           <input
             name="email"
             type="email"
@@ -65,15 +68,15 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">Téléphone</label>
+          <label className="block text-sm font-medium">{t('phoneLabel')}</label>
           <input
             name="phone"
-            placeholder="+33 6 …"
+            placeholder={t('phonePlaceholder')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Profil LinkedIn</label>
+          <label className="block text-sm font-medium">{t('linkedinLabel')}</label>
           <input
             name="linkedinUrl"
             type="url"
@@ -85,7 +88,7 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">TJM souhaité (€/j)</label>
+          <label className="block text-sm font-medium">{t('tjmLabel')}</label>
           <input
             name="tjmExpected"
             type="number"
@@ -95,17 +98,17 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Disponibilité</label>
+          <label className="block text-sm font-medium">{t('availabilityLabel')}</label>
           <input
             name="availability"
-            placeholder="Immédiate, 1 mois…"
+            placeholder={t('availabilityPlaceholder')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium">CV (PDF uniquement, max 5 Mo) *</label>
+        <label className="block text-sm font-medium">{t('cvLabel')}</label>
         <input
           name="cv"
           type="file"
@@ -116,7 +119,7 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium">Message</label>
+        <label className="block text-sm font-medium">{t('messageLabel')}</label>
         <textarea
           name="message"
           rows={3}
@@ -128,10 +131,7 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
 
       <label className="flex items-start gap-2 text-xs text-muted-foreground">
         <input type="checkbox" name="rgpdConsent" value="true" required className="mt-0.5 rounded" />
-        <span>
-          J’accepte la conservation de mon CV pendant 24 mois et le droit de suppression sur simple
-          demande (RGPD).
-        </span>
+        <span>{t('rgpd')}</span>
       </label>
 
       <button
@@ -139,7 +139,7 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
         disabled={submitting}
         className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
       >
-        {submitting ? 'Envoi en cours…' : 'Postuler à cette mission'}
+        {submitting ? tCommon('sending') : t('submit')}
       </button>
     </form>
   );

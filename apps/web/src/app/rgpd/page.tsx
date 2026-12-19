@@ -1,21 +1,27 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { COMPANY, RETENTION_MONTHS } from '@qapro/shared';
 
-export default function RgpdPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('legal.rgpd');
+  return { title: t('metaTitle') };
+}
+
+export default async function RgpdPage() {
+  const t = await getTranslations('legal.rgpd');
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-extrabold">Politique de confidentialité (RGPD)</h1>
-      <p className="text-sm text-muted-foreground">
-        {COMPANY.name} traite vos données personnelles uniquement pour la gestion des candidatures,
-        des demandes de renfort et des relevés Qualiopi V10.
-      </p>
+      <h1 className="text-3xl font-extrabold">{t('title')}</h1>
+      <p className="text-sm text-muted-foreground">{t('intro', { company: COMPANY.name })}</p>
       <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-        <li>CV et candidatures : conservés {RETENTION_MONTHS.cv} mois maximum.</li>
-        <li>Demandes entreprises et audits Qualiopi : conservés {RETENTION_MONTHS.leads} mois.</li>
-        <li>Messages de contact : conservés {RETENTION_MONTHS.messages} mois.</li>
+        <li>{t('cvRetention', { months: RETENTION_MONTHS.cv })}</li>
+        <li>{t('leadsRetention', { months: RETENTION_MONTHS.leads })}</li>
+        <li>{t('messagesRetention', { months: RETENTION_MONTHS.messages })}</li>
       </ul>
       <p className="text-sm text-muted-foreground">
-        Vous disposez d’un droit d’accès, de rectification et de suppression immédiate de votre CV
-        en écrivant à <strong>{COMPANY.email}</strong>.
+        {t('rightsPrefix')}
+        <strong>{COMPANY.email}</strong>.
       </p>
     </div>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import {
-  QUALIOPI_DISCLAIMER,
   QUALIOPI_INDICATORS_SEED,
   QUALIOPI_V10,
   type QualiopiIndicatorSeed,
@@ -15,6 +15,14 @@ import {
 
 export const revalidate = 60;
 
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('qualiopi');
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  };
+}
+
 async function getIndicators(): Promise<QualiopiIndicatorSeed[]> {
   try {
     const res = await fetch(`${API_URL}/qualiopi/indicators`, { next: { revalidate: 60 } });
@@ -26,28 +34,24 @@ async function getIndicators(): Promise<QualiopiIndicatorSeed[]> {
   }
 }
 
-export const metadata: Metadata = {
-  title: 'Qualiopi V10 – 33 indicateurs, Auto-évaluation & Relevé 48h',
-  description:
-    'Préparez l’audit Qualiopi V10 (1er janvier 2027) : 33 indicateurs, méthode en 3 étapes, auto-évaluation interactive et relevé gratuit de votre site sous 48 h.',
-};
-
 export default async function QualiopiPage() {
-  const indicators = await getIndicators();
+  const [t, tCommon, indicators] = await Promise.all([
+    getTranslations('qualiopi'),
+    getTranslations('common'),
+    getIndicators(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
       {/* Header & Regulatory Context */}
       <section className="space-y-4">
-        <Badge variant="secondary">Qualiopi V10 • Audit obligatoire 1er janvier 2027</Badge>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Accompagnement Qualiopi V10 pour Organismes de Formation & CFA
-        </h1>
+        <Badge variant="secondary">{t('badge')}</Badge>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('title')}</h1>
         <p className="max-w-3xl text-base text-muted-foreground">
-          Cadre réglementaire : {QUALIOPI_V10.decree} ; {QUALIOPI_V10.order}.
+          {t('regulatoryContext', { decree: QUALIOPI_V10.decree, order: QUALIOPI_V10.order })}
         </p>
         <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm font-semibold text-amber-900 dark:text-amber-200">
-          {QUALIOPI_DISCLAIMER}
+          {tCommon('disclaimer')}
         </div>
       </section>
 
@@ -55,19 +59,19 @@ export default async function QualiopiPage() {
       <section className="grid gap-6 md:grid-cols-3">
         {[
           {
-            step: 'Étape 1',
-            title: 'Diagnostic écrit indicateur par indicateur',
-            desc: 'Analyse de vos pratiques et de votre site web face aux 33 indicateurs V10.',
+            step: t('steps.step1Badge'),
+            title: t('steps.step1Title'),
+            desc: t('steps.step1Desc'),
           },
           {
-            step: 'Étape 2',
-            title: 'Modèles de preuves au format V10',
-            desc: 'Fourniture de trames conformes (programmes, positionnement, veille, sous-traitance).',
+            step: t('steps.step2Badge'),
+            title: t('steps.step2Title'),
+            desc: t('steps.step2Desc'),
           },
           {
-            step: 'Étape 3',
-            title: 'Audit blanc en conditions réelles',
-            desc: 'Simulation complète avec plan d’actions correctives avant le passage du certificateur.',
+            step: t('steps.step3Badge'),
+            title: t('steps.step3Title'),
+            desc: t('steps.step3Desc'),
           },
         ].map((item) => (
           <Card key={item.step} className="p-6">
@@ -80,15 +84,17 @@ export default async function QualiopiPage() {
 
       {/* 33 Indicators */}
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold">Les {indicators.length} indicateurs Qualiopi V10</h2>
+        <h2 className="text-2xl font-bold">
+          {t('indicatorsHeading', { count: indicators.length })}
+        </h2>
         <IndicatorsExplorer indicators={indicators} />
       </section>
 
       {/* Interactive Self-Assessment */}
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold">Auto-évaluation interactive</h2>
+        <h2 className="text-2xl font-bold">{t('selfAssessmentHeading')}</h2>
         <p className="text-sm text-muted-foreground">
-          Évaluez votre niveau de préparation par critère sur l’ensemble des {indicators.length} indicateurs et obtenez un score immédiat.
+          {t('selfAssessmentSubtitle', { count: indicators.length })}
         </p>
         <SelfAssessmentWidget indicators={indicators} />
       </section>
@@ -96,12 +102,9 @@ export default async function QualiopiPage() {
       {/* Free 48h Site Review */}
       <section id="releve" className="mx-auto max-w-3xl">
         <Card className="p-6 sm:p-8">
-          <Badge variant="success">Gratuit • Engagement 48 h</Badge>
-          <h2 className="mt-3 text-2xl font-bold">Relevé gratuit de votre site</h2>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">
-            Indiquez l’URL de votre site vitrine et votre e-mail : nous vérifions les mentions
-            obligatoires Qualiopi V10 sous 48 h ouvrées.
-          </p>
+          <Badge variant="success">{t('reviewBadge')}</Badge>
+          <h2 className="mt-3 text-2xl font-bold">{t('reviewTitle')}</h2>
+          <p className="mt-1 mb-6 text-sm text-muted-foreground">{t('reviewSubtitle')}</p>
           <SiteAuditForm />
         </Card>
       </section>

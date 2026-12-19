@@ -1,16 +1,423 @@
 {
+  "meta": {
+    "defaultTitle": "Quality Assurance Pro Consulting | Conseil QA Logicielle & Audit Qualiopi V10",
+    "defaultDescription": "Renfort en test et qualité logicielle pour entreprises IT, missions pour consultants QA/Test, et accompagnement Qualiopi V10 avec relevé gratuit sous 48 h."
+  },
+  "common": {
+    "skipToContent": "Aller au contenu principal",
+    "perDay": "€/j",
+    "disclaimer": "Nous ne promettons jamais la certification : seul le certificateur décide.",
+    "sending": "Envoi en cours…",
+    "genericError": "Erreur lors de l’envoi",
+    "modes": {
+      "onsite": "Sur site",
+      "hybrid": "Hybride",
+      "remote": "Télétravail complet"
+    },
+    "durations": {
+      "lt3m": "Moins de 3 mois",
+      "3to6m": "3 à 6 mois",
+      "6to12m": "6 à 12 mois",
+      "gt12m": "Plus de 12 mois"
+    },
+    "roles": {
+      "functional_tester": "Testeur fonctionnel",
+      "automation_engineer": "Automaticien de tests",
+      "test_lead": "Test lead",
+      "qa_manager": "QA manager",
+      "performance_engineer": "Expert performance",
+      "security_tester": "Testeur sécurité"
+    },
+    "contactProfiles": {
+      "company": "Entreprise (projet IT)",
+      "consultant": "Consultant QA / test",
+      "organization": "Organisme de formation / CFA"
+    }
+  },
   "nav": {
     "home": "Accueil",
     "companies": "Entreprises",
     "jobs": "Emplois",
     "qualiopi": "Qualiopi V10",
     "contact": "Contact",
-    "admin": "Back-office"
+    "admin": "Back-office",
+    "ariaMain": "Navigation principale",
+    "ariaLanguage": "Changer de langue",
+    "ariaTheme": "Basculer le thème clair/sombre",
+    "ariaMenu": "Ouvrir le menu"
   },
   "hero": {
     "badge": "QA Logicielle & Audit Qualiopi V10",
     "title": "L'excellence qualité pour vos projets IT et vos organismes de formation",
     "subtitle": "Renfort d'experts QA/Test pour vos équipes produit, missions ciblées pour consultants, et accompagnement Qualiopi V10 avec relevé gratuit sous 48 h."
+  },
+  "home": {
+    "pathways": {
+      "companiesTitle": "Entreprises (projets IT)",
+      "companiesDesc": "Besoin d’un renfort en test fonctionnel, automatisation, performance ou sécurité ? Exprimez votre besoin en 2 minutes.",
+      "companiesCta": "Demander un consultant",
+      "consultantsTitle": "Consultants QA / Test",
+      "consultantsDesc": "Consultez nos missions qualifiées (TJM transparent, télétravail) et postulez en un clic avec votre CV PDF.",
+      "consultantsCta": "Voir les offres d’emploi",
+      "qualiopiTitle": "Organismes & CFA",
+      "qualiopiDesc": "Préparez l’audit Qualiopi V10 : 33 indicateurs décryptés, auto-évaluation et relevé gratuit de votre site sous 48 h.",
+      "qualiopiCta": "Relevé gratuit sous 48 h"
+    },
+    "stats": {
+      "indicatorsSuffix": " indicateurs V10",
+      "indicatorsSub": "Référentiel national qualité",
+      "reviewPrefix": "Relevé sous ",
+      "reviewSuffix": " h",
+      "reviewSub": "Diagnostic gratuit de votre site",
+      "profilesSuffix": " profils QA",
+      "profilesSub": "Du testeur fonctionnel au QA Manager",
+      "countdownLabel": "Audit obligatoire V10 (1er janv. 2027)"
+    },
+    "latestJobs": {
+      "title": "Dernières offres d’emploi en direct",
+      "subtitle": "Missions QA & Test sélectionnées pour nos consultants.",
+      "allCta": "Toutes les offres →",
+      "emptyPrefix": "Aucune offre publiée pour le moment ou API hors ligne. Consultez la page ",
+      "emptyLink": "Emplois",
+      "emptySuffix": " ou déposez votre profil spontané.",
+      "viewMission": "Voir la mission"
+    }
+  },
+  "countdown": {
+    "calculating": "Calcul en cours…",
+    "ariaLabel": "Compte à rebours vers le 1er janvier 2027",
+    "days": "j",
+    "hours": "h",
+    "minutes": "min"
+  },
+  "companies": {
+    "metaTitle": "Entreprises – Renfort QA & Test Logiciel",
+    "metaDescription": "Testeur fonctionnel, automaticien, test lead, QA manager, performance et sécurité : demandez un consultant QA qualifié.",
+    "title": "Renfort en test et qualité logicielle",
+    "subtitle": "Mobilisez rapidement des consultants QA seniors adaptés à votre stack et à votre rythme de livraison.",
+    "roleDescriptions": {
+      "functional_tester": "Stratégie de recette, conception de cahiers de tests, exécution et suivi des anomalies.",
+      "automation_engineer": "Playwright, Cypress, Selenium, API REST Assured, intégration CI/CD.",
+      "test_lead": "Pilotage de la qualité produit, coordination des campagnes et reporting DSI.",
+      "qa_manager": "Gouvernance QA, transformation agile, outillage et indicateurs de maturité.",
+      "performance_engineer": "Tests de charge et de résilience sous k6, JMeter et Gatling.",
+      "security_tester": "Tests d’intrusion applicatifs, OWASP Top 10, audits Burp Suite / ZAP."
+    },
+    "formTitle": "Demande de renfort consultant",
+    "formSubtitle": "Enregistrement immédiat et notification de notre équipe.",
+    "form": {
+      "companyLabel": "Entreprise *",
+      "companyPlaceholder": "Ex: FinTech Paris",
+      "contactLabel": "Contact *",
+      "contactPlaceholder": "Prénom Nom",
+      "emailLabel": "E-mail professionnel *",
+      "emailPlaceholder": "nom@entreprise.fr",
+      "phoneLabel": "Téléphone",
+      "phonePlaceholder": "+33 6 ...",
+      "roleLabel": "Profil recherché *",
+      "durationLabel": "Durée *",
+      "modeLabel": "Mode *",
+      "startDateLabel": "Date de début souhaitée *",
+      "startDatePlaceholder": "Ex: Dès que possible / 15 janvier",
+      "locationLabel": "Localisation",
+      "locationPlaceholder": "Paris, Lyon, Remote...",
+      "skillsLabel": "Compétences clés *",
+      "contextLabel": "Contexte du projet *",
+      "contextPlaceholder": "Stack technique, taille de l’équipe, enjeux qualité...",
+      "rgpd": "J’accepte que mes données soient traitées par QA Pro Consulting pour répondre à ma demande (conservation 36 mois, conformément à la politique RGPD).",
+      "submit": "Envoyer la demande de renfort",
+      "successToast": "Votre demande de renfort a bien été enregistrée. Nous vous répondons sous 24 h."
+    }
+  },
+  "jobs": {
+    "metaTitle": "Emplois & Missions QA / Test",
+    "metaDescription": "Consultez nos missions QA et test logiciel (automatisation, fonctionnel, performance, sécurité) et postulez en ligne.",
+    "title": "Missions QA & Offres d’emploi",
+    "subtitle": "Filtrez par compétence, durée, localisation, télétravail ou TJM.",
+    "spontaneousTitle": "Déposer un profil spontané",
+    "spontaneousSubtitle": "Aucune mission ne correspond exactement à votre recherche ? Rejoignez notre vivier de consultants QA/Test.",
+    "explorer": {
+      "searchPlaceholder": "Rechercher (titre, outil…)",
+      "searchAria": "Rechercher une mission",
+      "allSkills": "Toutes compétences",
+      "skillAria": "Filtrer par compétence",
+      "allDurations": "Toutes durées",
+      "durationAria": "Filtrer par durée",
+      "allModes": "Tous modes",
+      "modeAria": "Filtrer par télétravail",
+      "tjmMinPlaceholder": "TJM min (€)",
+      "tjmMinAria": "TJM minimum",
+      "locationPlaceholder": "Localisation (Paris, Lyon, Remote…)",
+      "locationAria": "Filtrer par localisation",
+      "foundCount": "{count} mission(s) trouvée(s)",
+      "empty": "Aucune mission ne correspond à ces critères. Essayez d’élargir vos filtres ou déposez un profil spontané ci-dessous.",
+      "viewAndApply": "Voir le détail & postuler",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "pageOf": "Page {page} / {totalPages}"
+    },
+    "detail": {
+      "notFoundTitle": "Offre introuvable",
+      "backToJobs": "← Retour aux offres",
+      "startDatePrefix": "Démarrage : ",
+      "applyTitle": "Postuler à cette mission",
+      "applySubtitle": "Joignez votre CV au format PDF (max 5 Mo)."
+    },
+    "applicationForm": {
+      "fullNameLabel": "Nom complet *",
+      "emailLabel": "E-mail *",
+      "phoneLabel": "Téléphone",
+      "phonePlaceholder": "+33 6 …",
+      "linkedinLabel": "Profil LinkedIn",
+      "tjmLabel": "TJM souhaité (€/j)",
+      "availabilityLabel": "Disponibilité",
+      "availabilityPlaceholder": "Immédiate, 1 mois…",
+      "cvLabel": "CV (PDF uniquement, max 5 Mo) *",
+      "messageLabel": "Message",
+      "rgpd": "J’accepte la conservation de mon CV pendant 24 mois et le droit de suppression sur simple demande (RGPD).",
+      "submit": "Postuler à cette mission",
+      "successToast": "Candidature envoyée avec succès !",
+      "errorFallback": "Erreur lors de la candidature"
+    },
+    "spontaneousForm": {
+      "fullNameLabel": "Nom complet *",
+      "fullNamePlaceholder": "Prénom Nom",
+      "emailLabel": "E-mail *",
+      "emailPlaceholder": "consultant@email.fr",
+      "roleLabel": "Profil QA *",
+      "locationLabel": "Localisation *",
+      "locationPlaceholder": "Paris, Lyon, Remote…",
+      "modeLabel": "Mode souhaité *",
+      "tjmLabel": "TJM souhaité (€/j)",
+      "availabilityLabel": "Disponibilité",
+      "availabilityPlaceholder": "Immédiate, 1 mois…",
+      "linkedinLabel": "LinkedIn",
+      "skillsLabel": "Compétences clés *",
+      "skillsRequiredError": "Sélectionnez au moins une compétence.",
+      "cvLabel": "CV (PDF optionnel, max 5 Mo)",
+      "summaryLabel": "Présentation / missions recherchées",
+      "summaryPlaceholder": "Expériences clés, secteurs souhaités, certifications ISTQB…",
+      "rgpd": "J’accepte la conservation de mon profil et de mon CV pendant 24 mois et mon droit de suppression sur simple demande (RGPD).",
+      "submit": "Déposer mon profil spontané",
+      "successToast": "Profil spontané enregistré ! Notre équipe vous recontactera.",
+      "errorFallback": "Erreur lors de l’envoi du profil"
+    }
+  },
+  "qualiopi": {
+    "metaTitle": "Qualiopi V10 – 33 indicateurs, Auto-évaluation & Relevé 48h",
+    "metaDescription": "Préparez l’audit Qualiopi V10 (1er janvier 2027) : 33 indicateurs, méthode en 3 étapes, auto-évaluation interactive et relevé gratuit de votre site sous 48 h.",
+    "badge": "Qualiopi V10 • Audit obligatoire 1er janvier 2027",
+    "title": "Accompagnement Qualiopi V10 pour Organismes de Formation & CFA",
+    "regulatoryContext": "Cadre réglementaire : {decree} ; {order}.",
+    "steps": {
+      "step1Badge": "Étape 1",
+      "step1Title": "Diagnostic écrit indicateur par indicateur",
+      "step1Desc": "Analyse de vos pratiques et de votre site web face aux 33 indicateurs V10.",
+      "step2Badge": "Étape 2",
+      "step2Title": "Modèles de preuves au format V10",
+      "step2Desc": "Fourniture de trames conformes (programmes, positionnement, veille, sous-traitance).",
+      "step3Badge": "Étape 3",
+      "step3Title": "Audit blanc en conditions réelles",
+      "step3Desc": "Simulation complète avec plan d’actions correctives avant le passage du certificateur."
+    },
+    "indicatorsHeading": "Les {count} indicateurs Qualiopi V10",
+    "selfAssessmentHeading": "Auto-évaluation interactive",
+    "selfAssessmentSubtitle": "Évaluez votre niveau de préparation par critère sur l’ensemble des {count} indicateurs et obtenez un score immédiat.",
+    "reviewBadge": "Gratuit • Engagement 48 h",
+    "reviewTitle": "Relevé gratuit de votre site",
+    "reviewSubtitle": "Indiquez l’URL de votre site vitrine et votre e-mail : nous vérifions les mentions obligatoires Qualiopi V10 sous 48 h ouvrées.",
+    "explorer": {
+      "all": "Tous ({count})",
+      "criterion": "Critère {number}",
+      "indicator": "Indicateur {number}",
+      "cfaBadge": "CFA",
+      "cfaSpecific": "Spécifique CFA",
+      "v10Changes": "Évolutions V10",
+      "expectedProofs": "Preuves attendues",
+      "watchOut": "Point de vigilance :"
+    },
+    "assessment": {
+      "scoreLabel": "Score de préparation estimé ({answered} / {total} évalués)",
+      "orgPlaceholder": "Organisme (optionnel)",
+      "emailPlaceholder": "E-mail (optionnel)",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer mon résultat",
+      "rgpdRequiredError": "Veuillez accepter le consentement RGPD pour enregistrer votre e-mail.",
+      "rgpdLabel": "J’accepte le traitement de mon e-mail pour le suivi de mon auto-évaluation Qualiopi V10 (RGPD).",
+      "successToast": "Auto-évaluation enregistrée (Score global : {score} %)",
+      "errorFallback": "Erreur d’enregistrement",
+      "answerYes": "Conforme",
+      "answerPartial": "Partiel",
+      "answerNo": "Non conforme",
+      "answerNa": "N/A"
+    },
+    "auditForm": {
+      "orgLabel": "Nom de l’organisme ou CFA *",
+      "orgPlaceholder": "Ex: Institut Formation Pro",
+      "urlLabel": "URL du site web *",
+      "urlPlaceholder": "https://www.mon-organisme.fr",
+      "emailLabel": "E-mail de réception *",
+      "emailPlaceholder": "direction@mon-organisme.fr",
+      "rgpd": "J’accepte le traitement de ces données pour la réalisation du relevé gratuit sous 48 h (RGPD).",
+      "submit": "Demander mon relevé gratuit sous 48 h",
+      "successToast": "Demande enregistrée ! Vous recevrez votre relevé gratuit sous 48 h.",
+      "errorFallback": "Erreur lors de la demande"
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Une question sur un renfort QA, une mission ou l’audit Qualiopi V10 ?",
+    "profileLabel": "Votre profil *",
+    "fullNameLabel": "Nom complet *",
+    "emailLabel": "E-mail *",
+    "subjectLabel": "Objet *",
+    "messageLabel": "Message *",
+    "rgpd": "J’accepte le traitement de mes données pour le suivi de ma demande (RGPD).",
+    "submit": "Envoyer le message",
+    "successToast": "Message envoyé ! Nous vous répondrons rapidement."
+  },
+  "legal": {
+    "mentions": {
+      "metaTitle": "Mentions légales",
+      "metaDescription": "Mentions légales et informations réglementaires de {company}.",
+      "title": "Mentions légales",
+      "s1Title": "1. Éditeur du site",
+      "s1Intro": "Le présent site est édité par",
+      "s1LegalForm": "Forme juridique & capital social : [À compléter avant mise en production]",
+      "s1Siret": "SIRET / RCS : [À compléter avant mise en production]",
+      "s1Address": "Siège social : [À compléter avant mise en production]",
+      "s1Director": "Directeur de la publication : [À compléter avant mise en production]",
+      "s1Contact": "Contact :",
+      "s2Title": "2. Hébergement",
+      "s2Text": "Interface web hébergée sur Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA) ; API et base de données hébergées sur infrastructure cloud sécurisée en Union européenne.",
+      "s3Title": "3. Propriété intellectuelle",
+      "s3Text": "L’ensemble des contenus (textes, visuels, marque, éléments graphiques et structure) est la propriété exclusive de {company}. Toute reproduction sans autorisation préalable est interdite.",
+      "s4Title": "4. Accompagnement Qualiopi",
+      "s5Title": "5. Données personnelles & cookies",
+      "s5Prefix": "Pour consulter nos engagements sur la protection des données et la gestion des cookies, reportez-vous à notre ",
+      "s5Link": "politique RGPD",
+      "s5Middle": " et à notre ",
+      "s5CookiesLink": "politique de cookies",
+      "s5Suffix": "."
+    },
+    "rgpd": {
+      "metaTitle": "Politique de confidentialité (RGPD)",
+      "title": "Politique de confidentialité (RGPD)",
+      "intro": "{company} traite vos données personnelles uniquement pour la gestion des candidatures, des demandes de renfort et des relevés Qualiopi V10.",
+      "cvRetention": "CV et candidatures : conservés {months} mois maximum.",
+      "leadsRetention": "Demandes entreprises et audits Qualiopi : conservés {months} mois.",
+      "messagesRetention": "Messages de contact : conservés {months} mois.",
+      "rightsPrefix": "Vous disposez d’un droit d’accès, de rectification et de suppression immédiate de votre CV en écrivant à "
+    },
+    "cookies": {
+      "metaTitle": "Politique de cookies",
+      "title": "Politique de cookies",
+      "text": "Ce site utilise uniquement des cookies techniques strictement nécessaires (préférence de langue FR/EN, thème clair/sombre et session d’administration sécurisée). Aucun cookie publicitaire n’est déposé."
+    }
+  },
+  "admin": {
+    "checkingSession": "Vérification de la session…",
+    "loginTitle": "Back-office Admin",
+    "loginSubtitle": "Connectez-vous pour gérer les offres, candidatures et relevés Qualiopi 48 h.",
+    "emailLabel": "E-mail",
+    "passwordLabel": "Mot de passe",
+    "loginSubmit": "Se connecter",
+    "loginSuccess": "Connexion réussie",
+    "loginError": "Identifiants invalides",
+    "sessionExpired": "Session expirée",
+    "loggedOut": "Déconnecté",
+    "title": "Back-office QA Pro Consulting",
+    "logout": "Déconnexion",
+    "exporting": "Export…",
+    "exports": {
+      "applications": "CSV Candidatures",
+      "staffingRequests": "CSV Renforts",
+      "siteAudits": "CSV Relevés 48h",
+      "profiles": "CSV Profils"
+    },
+    "tabs": {
+      "dashboard": "Tableau de bord",
+      "audits": "Relevés 48h ({count})",
+      "jobs": "Offres ({count})",
+      "applications": "Candidatures ({count})",
+      "profiles": "Profils spontanés ({count})",
+      "leads": "Renforts ({count})",
+      "messages": "Messages ({count})"
+    },
+    "kpis": {
+      "jobsPublished": "Offres publiées",
+      "applicationsNew": "Nouvelles candidatures",
+      "staffingNew": "Demandes renfort",
+      "auditsPending": "Relevés 48h en attente",
+      "messagesNew": "Messages non lus"
+    },
+    "rgpdPurge": {
+      "title": "Conformité RGPD — Purge des données expirées",
+      "description": "Supprime les CV/profils > 24 mois, leads/audits > 36 mois et messages > 12 mois.",
+      "button": "Exécuter la purge RGPD",
+      "running": "Purge en cours…",
+      "confirm": "Lancer la purge RGPD des données expirées (12 / 24 / 36 mois) ?",
+      "success": "Purge RGPD terminée : {total} enregistrement(s) expiré(s) supprimé(s)."
+    },
+    "urgentAlert": "Alerte échéance 48 h ({count})",
+    "dueLabel": "Échéance :",
+    "audits": {
+      "placeholder": "Rédigez le compte-rendu du relevé Qualiopi V10 à envoyer à l’organisme…",
+      "saveDraft": "Enregistrer le brouillon",
+      "deliverAndSend": "Marquer livré & envoyer",
+      "updatedToast": "Relevé mis à jour",
+      "deliveredToast": "Relevé marqué livré et envoyé par e-mail"
+    },
+    "jobs": {
+      "heading": "Gestion des offres",
+      "newJob": "+ Nouvelle offre",
+      "close": "Fermer",
+      "titleLabel": "Titre du poste *",
+      "titlePlaceholder": "Ex: Lead QA Automation Playwright",
+      "locationLabel": "Localisation *",
+      "skillsLabel": "Compétences (séparées par des virgules) *",
+      "durationLabel": "Durée",
+      "modeLabel": "Mode",
+      "tjmMinLabel": "TJM Min (€/j)",
+      "tjmMaxLabel": "TJM Max (€/j)",
+      "descLabel": "Description (min 20 caractères) *",
+      "descPlaceholder": "Contexte de la mission, responsabilités QA, stack technique...",
+      "cancel": "Annuler",
+      "publish": "Publier l’offre",
+      "publishing": "Publication…",
+      "toDraft": "Passer en brouillon",
+      "toPublish": "Publier",
+      "delete": "Supprimer",
+      "tjmError": "Le TJM maximum doit être supérieur ou égal au TJM minimum.",
+      "createdToast": "Offre publiée avec succès",
+      "statusToast": "Statut mis à jour : {status}",
+      "deleteConfirm": "Supprimer définitivement l’offre « {title} » ?",
+      "deletedToast": "Offre supprimée"
+    },
+    "applications": {
+      "tjmPrefix": "TJM :",
+      "availabilityPrefix": "Dispo :",
+      "cvPrefix": "CV :",
+      "downloadCv": "Télécharger CV",
+      "downloading": "Téléchargement…",
+      "deleteRgpd": "Supprimer (RGPD)",
+      "statusToast": "Statut de candidature mis à jour",
+      "deleteConfirm": "Supprimer la candidature et le CV de {name} (RGPD) ?",
+      "deletedToast": "Candidature et CV supprimés"
+    },
+    "profiles": {
+      "empty": "Aucun profil spontané enregistré pour le moment.",
+      "deleteConfirm": "Supprimer le profil spontané de {name} (RGPD) ?",
+      "deletedToast": "Profil supprimé"
+    },
+    "leads": {
+      "startPrefix": "Démarrage :",
+      "statusToast": "Statut de la demande mis à jour"
+    },
+    "messages": {
+      "profilePrefix": "Profil :",
+      "statusToast": "Statut du message mis à jour"
+    }
   },
   "footer": {
     "description": "Cabinet de conseil en qualité logicielle (QA/Test) et accompagnement à la mise en conformité Qualiopi V10 pour organismes de formation et CFA.",

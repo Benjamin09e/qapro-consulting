@@ -1,68 +1,69 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { COMPANY, QUALIOPI_DISCLAIMER } from '@qapro/shared';
+import { getTranslations } from 'next-intl/server';
+import { COMPANY } from '@qapro/shared';
 
-export const metadata: Metadata = {
-  title: 'Mentions légales',
-  description: `Mentions légales et informations réglementaires de ${COMPANY.name}.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('legal.mentions');
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription', { company: COMPANY.name }),
+  };
+}
 
-export default function MentionsLegalesPage() {
+export default async function MentionsLegalesPage() {
+  const [t, tCommon] = await Promise.all([
+    getTranslations('legal.mentions'),
+    getTranslations('common'),
+  ]);
+
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-extrabold">Mentions légales</h1>
+      <h1 className="text-3xl font-extrabold">{t('title')}</h1>
 
       <section className="space-y-2 text-sm text-muted-foreground">
-        <h2 className="text-lg font-bold text-foreground">1. Éditeur du site</h2>
+        <h2 className="text-lg font-bold text-foreground">{t('s1Title')}</h2>
         <p>
-          Le présent site est édité par <strong>{COMPANY.name}</strong>.
+          {t('s1Intro')} <strong>{COMPANY.name}</strong>.
         </p>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Forme juridique &amp; capital social : [À compléter avant mise en production]</li>
-          <li>SIRET / RCS : [À compléter avant mise en production]</li>
-          <li>Siège social : [À compléter avant mise en production]</li>
-          <li>Directeur de la publication : [À compléter avant mise en production]</li>
+          <li>{t('s1LegalForm')}</li>
+          <li>{t('s1Siret')}</li>
+          <li>{t('s1Address')}</li>
+          <li>{t('s1Director')}</li>
           <li>
-            Contact : <strong>{COMPANY.email}</strong>
+            {t('s1Contact')} <strong>{COMPANY.email}</strong>
           </li>
         </ul>
       </section>
 
       <section className="space-y-2 text-sm text-muted-foreground">
-        <h2 className="text-lg font-bold text-foreground">2. Hébergement</h2>
-        <p>
-          Interface web hébergée sur Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, USA) ;
-          API et base de données hébergées sur infrastructure cloud sécurisée en Union européenne.
-        </p>
+        <h2 className="text-lg font-bold text-foreground">{t('s2Title')}</h2>
+        <p>{t('s2Text')}</p>
       </section>
 
       <section className="space-y-2 text-sm text-muted-foreground">
-        <h2 className="text-lg font-bold text-foreground">3. Propriété intellectuelle</h2>
-        <p>
-          L’ensemble des contenus (textes, visuels, marque, éléments graphiques et structure) est la
-          propriété exclusive de {COMPANY.name}. Toute reproduction sans autorisation préalable est
-          interdite.
-        </p>
+        <h2 className="text-lg font-bold text-foreground">{t('s3Title')}</h2>
+        <p>{t('s3Text', { company: COMPANY.name })}</p>
       </section>
 
       <section className="space-y-2 text-sm text-muted-foreground">
-        <h2 className="text-lg font-bold text-foreground">4. Accompagnement Qualiopi</h2>
-        <p>{QUALIOPI_DISCLAIMER}</p>
+        <h2 className="text-lg font-bold text-foreground">{t('s4Title')}</h2>
+        <p>{tCommon('disclaimer')}</p>
       </section>
 
       <section className="space-y-2 text-sm text-muted-foreground">
-        <h2 className="text-lg font-bold text-foreground">5. Données personnelles &amp; cookies</h2>
+        <h2 className="text-lg font-bold text-foreground">{t('s5Title')}</h2>
         <p>
-          Pour consulter nos engagements sur la protection des données et la gestion des cookies,
-          reportez-vous à notre{' '}
+          {t('s5Prefix')}
           <Link href="/rgpd" className="font-semibold text-primary underline">
-            politique RGPD
-          </Link>{' '}
-          et à notre{' '}
-          <Link href="/cookies" className="font-semibold text-primary underline">
-            politique de cookies
+            {t('s5Link')}
           </Link>
-          .
+          {t('s5Middle')}
+          <Link href="/cookies" className="font-semibold text-primary underline">
+            {t('s5CookiesLink')}
+          </Link>
+          {t('s5Suffix')}
         </p>
       </section>
     </div>

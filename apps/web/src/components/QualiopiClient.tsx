@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   QUALIOPI_CRITERIA,
@@ -18,6 +19,7 @@ import { apiFetch } from '@/lib/api';
 import { TurnstileField } from '@/components/TurnstileField';
 
 export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicatorSeed[] }) {
+  const t = useTranslations('qualiopi.explorer');
   const [criterion, setCriterion] = React.useState<number | 'all'>('all');
   const [selected, setSelected] = React.useState<QualiopiIndicatorSeed | null>(
     indicators[0] ?? null,
@@ -33,10 +35,12 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
           type="button"
           onClick={() => setCriterion('all')}
           className={`rounded-full border px-3 py-1 text-xs font-medium ${
-            criterion === 'all' ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
+            criterion === 'all'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border'
           }`}
         >
-          Tous (33)
+          {t('all', { count: indicators.length })}
         </button>
         {QUALIOPI_CRITERIA.map((c) => (
           <button
@@ -49,7 +53,7 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
                 : 'border-border'
             }`}
           >
-            Critère {c.number}
+            {t('criterion', { number: c.number })}
           </button>
         ))}
       </div>
@@ -68,8 +72,10 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-primary">Indicateur {ind.number}</span>
-                {ind.cfaSpecific && <Badge variant="warning">CFA</Badge>}
+                <span className="font-bold text-primary">
+                  {t('indicator', { number: ind.number })}
+                </span>
+                {ind.cfaSpecific && <Badge variant="warning">{t('cfaBadge')}</Badge>}
               </div>
               <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{ind.title}</p>
             </button>
@@ -80,18 +86,18 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
           {selected ? (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Badge>Critère {selected.criterion}</Badge>
-                <Badge variant="outline">Indicateur {selected.number}</Badge>
-                {selected.cfaSpecific && <Badge variant="warning">Spécifique CFA</Badge>}
+                <Badge>{t('criterion', { number: selected.criterion })}</Badge>
+                <Badge variant="outline">{t('indicator', { number: selected.number })}</Badge>
+                {selected.cfaSpecific && <Badge variant="warning">{t('cfaSpecific')}</Badge>}
               </div>
               <h3 className="text-xl font-bold">{selected.title}</h3>
               <p className="text-sm text-muted-foreground">{selected.description}</p>
               <div className="rounded-xl bg-primary/5 p-4 text-sm">
-                <p className="font-semibold text-primary">Évolutions V10</p>
+                <p className="font-semibold text-primary">{t('v10Changes')}</p>
                 <p className="mt-1 text-muted-foreground">{selected.v10Changes}</p>
               </div>
               <div>
-                <p className="text-sm font-semibold">Preuves attendues</p>
+                <p className="text-sm font-semibold">{t('expectedProofs')}</p>
                 <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">
                   {selected.expectedProofs.map((p) => (
                     <li key={p}>{p}</li>
@@ -99,7 +105,7 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
                 </ul>
               </div>
               <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-xs text-rose-700 dark:text-rose-300">
-                <strong>Point de vigilance :</strong> {selected.nonConformityRisks}
+                <strong>{t('watchOut')}</strong> {selected.nonConformityRisks}
               </div>
             </div>
           ) : null}
@@ -114,6 +120,8 @@ export function SelfAssessmentWidget({
 }: {
   indicators?: QualiopiIndicatorSeed[];
 }) {
+  const t = useTranslations('qualiopi.assessment');
+  const tExplorer = useTranslations('qualiopi.explorer');
   const [answers, setAnswers] = React.useState<Record<string, SelfAssessmentAnswer>>({});
   const [activeCriterion, setActiveCriterion] = React.useState<number | 'all'>('all');
   const [saving, setSaving] = React.useState(false);
@@ -138,7 +146,7 @@ export function SelfAssessmentWidget({
   const saveAssessment = async () => {
     const trimmedEmail = email.trim();
     if (trimmedEmail && !rgpdConsent) {
-      toast.error('Veuillez accepter le consentement RGPD pour enregistrer votre e-mail.');
+      toast.error(t('rgpdRequiredError'));
       return;
     }
     setSaving(true);
@@ -154,11 +162,11 @@ export function SelfAssessmentWidget({
           website: '',
         }),
       });
-      toast.success(`Auto-évaluation enregistrée (Score global : ${overallScore} %)`);
+      toast.success(t('successToast', { score: overallScore }));
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur d’enregistrement');
+      toast.error(err instanceof Error ? err.message : t('errorFallback'));
     } finally {
       setSaving(false);
     }
@@ -170,7 +178,7 @@ export function SelfAssessmentWidget({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-muted-foreground">
-              Score de préparation estimé ({answeredCount} / {indicators.length} évalués)
+              {t('scoreLabel', { answered: answeredCount, total: indicators.length })}
             </p>
             <p className="text-3xl font-extrabold text-primary">{overallScore} %</p>
           </div>
@@ -179,14 +187,14 @@ export function SelfAssessmentWidget({
               type="text"
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
-              placeholder="Organisme (optionnel)"
+              placeholder={t('orgPlaceholder')}
               className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
             />
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="E-mail (optionnel)"
+              placeholder={t('emailPlaceholder')}
               className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
             />
             <button
@@ -195,7 +203,7 @@ export function SelfAssessmentWidget({
               disabled={saving || answeredCount === 0}
               className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
-              {saving ? 'Enregistrement…' : 'Enregistrer mon résultat'}
+              {saving ? t('saving') : t('save')}
             </button>
           </div>
         </div>
@@ -208,10 +216,7 @@ export function SelfAssessmentWidget({
               onChange={(e) => setRgpdConsent(e.target.checked)}
               className="mt-0.5 rounded"
             />
-            <span>
-              J’accepte le traitement de mon e-mail pour le suivi de mon auto-évaluation Qualiopi
-              V10 (RGPD).
-            </span>
+            <span>{t('rgpdLabel')}</span>
           </label>
         )}
 
@@ -224,7 +229,7 @@ export function SelfAssessmentWidget({
               <div key={c.criterion} className="rounded-xl border border-border p-3 text-xs">
                 <div className="flex justify-between font-semibold">
                   <span>
-                    Critère {c.criterion} ({c.answered}/{c.total})
+                    {tExplorer('criterion', { number: c.criterion })} ({c.answered}/{c.total})
                   </span>
                   <span className="text-primary">{isNaOnly ? 'N/A' : `${c.score} %`}</span>
                 </div>
@@ -250,7 +255,7 @@ export function SelfAssessmentWidget({
               : 'border-border'
           }`}
         >
-          Tous ({indicators.length})
+          {tExplorer('all', { count: indicators.length })}
         </button>
         {QUALIOPI_CRITERIA.map((c) => (
           <button
@@ -263,7 +268,7 @@ export function SelfAssessmentWidget({
                 : 'border-border'
             }`}
           >
-            Critère {c.number}
+            {tExplorer('criterion', { number: c.number })}
           </button>
         ))}
       </div>
@@ -275,15 +280,15 @@ export function SelfAssessmentWidget({
               <p className="text-sm font-semibold">
                 {ind.number}. {ind.title}
               </p>
-              {ind.cfaSpecific && <Badge variant="warning">CFA</Badge>}
+              {ind.cfaSpecific && <Badge variant="warning">{tExplorer('cfaBadge')}</Badge>}
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {(
                 [
-                  ['yes', 'Conforme'],
-                  ['partial', 'Partiel'],
-                  ['no', 'Non conforme'],
-                  ['na', 'N/A'],
+                  ['yes', t('answerYes')],
+                  ['partial', t('answerPartial')],
+                  ['no', t('answerNo')],
+                  ['na', t('answerNa')],
                 ] as const
               ).map(([val, label]) => (
                 <button
@@ -308,6 +313,8 @@ export function SelfAssessmentWidget({
 }
 
 export function SiteAuditForm() {
+  const t = useTranslations('qualiopi.auditForm');
+  const tCommon = useTranslations('common');
   const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
   const {
     register,
@@ -326,11 +333,11 @@ export function SiteAuditForm() {
         method: 'POST',
         body: JSON.stringify(data),
       });
-      toast.success('Demande enregistrée ! Vous recevrez votre relevé gratuit sous 48 h.');
+      toast.success(t('successToast'));
       reset();
       setTurnstileResetKey((k) => k + 1);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de la demande');
+      toast.error(err instanceof Error ? err.message : t('errorFallback'));
     }
   };
 
@@ -338,11 +345,11 @@ export function SiteAuditForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <input type="text" tabIndex={-1} autoComplete="off" className="hidden" {...register('website')} />
       <div>
-        <label className="block text-sm font-medium">Nom de l’organisme ou CFA *</label>
+        <label className="block text-sm font-medium">{t('orgLabel')}</label>
         <input
           {...register('organizationName')}
           className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-          placeholder="Ex: Institut Formation Pro"
+          placeholder={t('orgPlaceholder')}
         />
         {errors.organizationName && (
           <p className="mt-1 text-xs text-rose-500">{errors.organizationName.message}</p>
@@ -351,24 +358,24 @@ export function SiteAuditForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium">URL du site web *</label>
+          <label className="block text-sm font-medium">{t('urlLabel')}</label>
           <input
             type="url"
             {...register('websiteUrl')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="https://www.mon-organisme.fr"
+            placeholder={t('urlPlaceholder')}
           />
           {errors.websiteUrl && (
             <p className="mt-1 text-xs text-rose-500">{errors.websiteUrl.message}</p>
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium">E-mail de réception *</label>
+          <label className="block text-sm font-medium">{t('emailLabel')}</label>
           <input
             type="email"
             {...register('email')}
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-            placeholder="direction@mon-organisme.fr"
+            placeholder={t('emailPlaceholder')}
           />
           {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>}
         </div>
@@ -381,10 +388,7 @@ export function SiteAuditForm() {
 
       <label className="flex items-start gap-2 text-xs text-muted-foreground">
         <input type="checkbox" {...register('rgpdConsent')} className="mt-0.5 rounded" />
-        <span>
-          J’accepte le traitement de ces données pour la réalisation du relevé gratuit sous 48 h
-          (RGPD).
-        </span>
+        <span>{t('rgpd')}</span>
       </label>
       {errors.rgpdConsent && <p className="text-xs text-rose-500">{errors.rgpdConsent.message}</p>}
 
@@ -393,7 +397,7 @@ export function SiteAuditForm() {
         disabled={isSubmitting}
         className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
       >
-        {isSubmitting ? 'Envoi en cours…' : 'Demander mon relevé gratuit sous 48 h'}
+        {isSubmitting ? tCommon('sending') : t('submit')}
       </button>
     </form>
   );

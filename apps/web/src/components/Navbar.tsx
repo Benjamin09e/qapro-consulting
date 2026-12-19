@@ -34,7 +34,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
       <nav
-        aria-label="Navigation principale"
+        aria-label={t('ariaMain')}
         className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
       >
         <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
@@ -71,7 +71,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
             type="button"
             onClick={toggleLocale}
             className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold uppercase hover:bg-muted"
-            aria-label="Changer de langue"
+            aria-label={t('ariaLanguage')}
           >
             {locale}
           </button>
@@ -79,7 +79,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             className="rounded-lg border border-border p-2 hover:bg-muted"
-            aria-label="Basculer le thème clair/sombre"
+            aria-label={t('ariaTheme')}
           >
             {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -96,7 +96,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
           className="rounded-lg border border-border p-2 md:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          aria-label="Ouvrir le menu"
+          aria-label={t('ariaMenu')}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -127,7 +127,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
                 type="button"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 className="rounded-lg border border-border p-2"
-                aria-label="Thème"
+                aria-label={t('ariaTheme')}
               >
                 {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>

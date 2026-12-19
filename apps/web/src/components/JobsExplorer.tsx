@@ -2,11 +2,10 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import {
   JOB_DURATIONS,
-  JOB_DURATION_LABELS,
   JOB_MODES,
-  JOB_MODE_LABELS,
   SKILLS,
   type JobDTO,
   type PaginatedResponse,
@@ -15,6 +14,8 @@ import { Badge, Card, Skeleton } from '@qapro/ui';
 import { apiFetch } from '@/lib/api';
 
 export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<JobDTO> }) {
+  const t = useTranslations('jobs.explorer');
+  const tCommon = useTranslations('common');
   const [data, setData] = React.useState<PaginatedResponse<JobDTO>>(initialData);
   const [loading, setLoading] = React.useState(false);
   const [q, setQ] = React.useState('');
@@ -68,8 +69,8 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
               setPage(1);
               setQ(e.target.value);
             }}
-            placeholder="Rechercher (titre, outil…)"
-            aria-label="Rechercher une mission"
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchAria')}
             className="rounded-xl border border-border bg-background px-3 py-2 text-sm lg:col-span-2"
           />
           <select
@@ -78,12 +79,14 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
               setPage(1);
               setSkill(e.target.value);
             }}
-            aria-label="Filtrer par compétence"
+            aria-label={t('skillAria')}
             className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
           >
-            <option value="">Toutes compétences</option>
+            <option value="">{t('allSkills')}</option>
             {SKILLS.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
           <select
@@ -92,12 +95,14 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
               setPage(1);
               setDuration(e.target.value);
             }}
-            aria-label="Filtrer par durée"
+            aria-label={t('durationAria')}
             className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
           >
-            <option value="">Toutes durées</option>
+            <option value="">{t('allDurations')}</option>
             {JOB_DURATIONS.map((d) => (
-              <option key={d} value={d}>{JOB_DURATION_LABELS[d]}</option>
+              <option key={d} value={d}>
+                {tCommon(`durations.${d}`)}
+              </option>
             ))}
           </select>
           <select
@@ -106,12 +111,14 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
               setPage(1);
               setMode(e.target.value);
             }}
-            aria-label="Filtrer par télétravail"
+            aria-label={t('modeAria')}
             className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
           >
-            <option value="">Tous modes</option>
+            <option value="">{t('allModes')}</option>
             {JOB_MODES.map((m) => (
-              <option key={m} value={m}>{JOB_MODE_LABELS[m]}</option>
+              <option key={m} value={m}>
+                {tCommon(`modes.${m}`)}
+              </option>
             ))}
           </select>
           <input
@@ -121,8 +128,8 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
               setPage(1);
               setTjmMin(e.target.value);
             }}
-            placeholder="TJM min (€)"
-            aria-label="TJM minimum"
+            placeholder={t('tjmMinPlaceholder')}
+            aria-label={t('tjmMinAria')}
             className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
           />
         </div>
@@ -134,11 +141,11 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
               setPage(1);
               setLocation(e.target.value);
             }}
-            placeholder="Localisation (Paris, Lyon, Remote…)"
-            aria-label="Filtrer par localisation"
+            placeholder={t('locationPlaceholder')}
+            aria-label={t('locationAria')}
             className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs"
           />
-          <span>{data.total} mission(s) trouvée(s)</span>
+          <span>{t('foundCount', { count: data.total })}</span>
         </div>
       </Card>
 
@@ -153,28 +160,27 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
           ))}
         </div>
       ) : data.items.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-muted-foreground">
-          Aucune mission ne correspond à ces critères. Essayez d’élargir vos filtres ou déposez un
-          profil spontané ci-dessous.
-        </Card>
+        <Card className="p-8 text-center text-sm text-muted-foreground">{t('empty')}</Card>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {data.items.map((job) => (
             <Card key={job._id} className="flex flex-col justify-between p-6">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="secondary">{JOB_MODE_LABELS[job.mode]}</Badge>
+                  <Badge variant="secondary">{tCommon(`modes.${job.mode}`)}</Badge>
                   <span className="text-xs font-semibold text-primary">
-                    {job.tjmMin}–{job.tjmMax} €/j
+                    {job.tjmMin}–{job.tjmMax} {tCommon('perDay')}
                   </span>
                 </div>
                 <h2 className="mt-3 text-lg font-bold">{job.title}</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {job.location} • {JOB_DURATION_LABELS[job.duration]}
+                  {job.location} • {tCommon(`durations.${job.duration}`)}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {job.skills.map((s) => (
-                    <Badge key={s} variant="outline">{s}</Badge>
+                    <Badge key={s} variant="outline">
+                      {s}
+                    </Badge>
                   ))}
                 </div>
               </div>
@@ -182,7 +188,7 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
                 href={`/emplois/${job.slug}`}
                 className="mt-6 inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
               >
-                Voir le détail & postuler
+                {t('viewAndApply')}
               </Link>
             </Card>
           ))}
@@ -197,10 +203,10 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
             onClick={() => setPage((p) => p - 1)}
             className="rounded-lg border border-border px-3 py-1.5 text-xs disabled:opacity-40"
           >
-            Précédent
+            {t('previous')}
           </button>
           <span className="text-xs text-muted-foreground">
-            Page {data.page} / {data.totalPages}
+            {t('pageOf', { page: data.page, totalPages: data.totalPages })}
           </span>
           <button
             type="button"
@@ -208,7 +214,7 @@ export function JobsExplorer({ initialData }: { initialData: PaginatedResponse<J
             onClick={() => setPage((p) => p + 1)}
             className="rounded-lg border border-border px-3 py-1.5 text-xs disabled:opacity-40"
           >
-            Suivant
+            {t('next')}
           </button>
         </div>
       )}
