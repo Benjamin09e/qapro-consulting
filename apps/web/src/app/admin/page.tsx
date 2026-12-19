@@ -26,6 +26,15 @@ import {
   type StaffingRequestDTO,
 } from '@qapro/shared';
 import { Badge, Button, Card, Input } from '@qapro/ui';
+import {
+  Briefcase,
+  Building2,
+  FileText,
+  Mail,
+  ShieldAlert,
+} from 'lucide-react';
+import { AdminSidebar, type AdminTab } from '@/components/admin/AdminSidebar';
+import { AdminDashboardCharts } from '@/components/admin/AdminDashboardCharts';
 import { API_URL, apiFetch } from '@/lib/api';
 
 interface DashboardData {
@@ -54,9 +63,7 @@ export default function AdminPage() {
   const [checkingAuth, setCheckingAuth] = React.useState(true);
   const [email, setEmail] = React.useState('admin@qapro-consulting.fr');
   const [password, setPassword] = React.useState('');
-  const [tab, setTab] = React.useState<
-    'dashboard' | 'jobs' | 'applications' | 'profiles' | 'audits' | 'leads' | 'messages'
-  >('dashboard');
+  const [tab, setTab] = React.useState<AdminTab>('dashboard');
 
   const [dashboard, setDashboard] = React.useState<DashboardData | null>(null);
   const [jobs, setJobs] = React.useState<JobDTO[]>([]);
@@ -398,118 +405,132 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-extrabold">{t('title')}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              ['applications', t('exports.applications')],
-              ['staffing-requests', t('exports.staffingRequests')],
-              ['site-audits', t('exports.siteAudits')],
-              ['profiles', t('exports.profiles')],
-            ] as const
-          ).map(([resource, label]) => (
-            <Button
-              key={resource}
-              size="sm"
-              variant="outline"
-              disabled={exporting === resource}
-              onClick={() =>
-                downloadAuthenticatedFile(`/admin/export/${resource}`, `${resource}.csv`, resource)
-              }
-            >
-              {exporting === resource ? t('exporting') : label}
-            </Button>
-          ))}
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleLogout}
-            className="text-rose-600 hover:bg-rose-500/10"
-          >
-            {t('logout')}
-          </Button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <AdminSidebar
+          title={t('title')}
+          tab={tab}
+          onTabChange={setTab}
+          counts={{
+            audits: audits.length,
+            jobs: jobs.length,
+            applications: applications.length,
+            profiles: profiles.length,
+            leads: leads.length,
+            messages: messages.length,
+          }}
+          labels={{
+            dashboard: t('tabs.dashboard'),
+            audits: t('tabs.audits', { count: audits.length }).replace(/\s*\(\d+\)\s*$/, ''),
+            jobs: t('tabs.jobs', { count: jobs.length }).replace(/\s*\(\d+\)\s*$/, ''),
+            applications: t('tabs.applications', { count: applications.length }).replace(/\s*\(\d+\)\s*$/, ''),
+            profiles: t('tabs.profiles', { count: profiles.length }).replace(/\s*\(\d+\)\s*$/, ''),
+            leads: t('tabs.leads', { count: leads.length }).replace(/\s*\(\d+\)\s*$/, ''),
+            messages: t('tabs.messages', { count: messages.length }).replace(/\s*\(\d+\)\s*$/, ''),
+            logout: t('logout'),
+            exporting: t('exporting'),
+            exports: {
+              applications: t('exports.applications'),
+              staffingRequests: t('exports.staffingRequests'),
+              siteAudits: t('exports.siteAudits'),
+              profiles: t('exports.profiles'),
+            },
+          }}
+          exporting={exporting}
+          onExport={(resource, filename) =>
+            downloadAuthenticatedFile(`/admin/export/${resource}`, filename, resource)
+          }
+          onLogout={handleLogout}
+        />
 
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            ['dashboard', t('tabs.dashboard')],
-            ['audits', t('tabs.audits', { count: audits.length })],
-            ['jobs', t('tabs.jobs', { count: jobs.length })],
-            ['applications', t('tabs.applications', { count: applications.length })],
-            ['profiles', t('tabs.profiles', { count: profiles.length })],
-            ['leads', t('tabs.leads', { count: leads.length })],
-            ['messages', t('tabs.messages', { count: messages.length })],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
-              tab === id ? 'bg-primary text-primary-foreground' : 'border border-border hover:bg-muted'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+        <div className="min-w-0 flex-1 space-y-6">
+          {tab === 'dashboard' && dashboard && (
+            <div className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                <Card className="relative overflow-hidden p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.jobsPublished')}</p>
+                    <span className="rounded-lg bg-violet-500/10 p-2 text-violet-600 dark:text-violet-400">
+                      <Briefcase className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.jobsPublished}</p>
+                </Card>
+                <Card className="relative overflow-hidden p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.applicationsNew')}</p>
+                    <span className="rounded-lg bg-indigo-500/10 p-2 text-indigo-600 dark:text-indigo-400">
+                      <FileText className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.applicationsNew}</p>
+                </Card>
+                <Card className="relative overflow-hidden p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.staffingNew')}</p>
+                    <span className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+                      <Building2 className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.staffingNew}</p>
+                </Card>
+                <Card className="relative overflow-hidden p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.auditsPending')}</p>
+                    <span className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400">
+                      <ShieldAlert className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <p className="mt-2 text-2xl font-extrabold text-amber-600">{dashboard.kpis.auditsPending}</p>
+                </Card>
+                <Card className="relative overflow-hidden p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.messagesNew')}</p>
+                    <span className="rounded-lg bg-pink-500/10 p-2 text-pink-600 dark:text-pink-400">
+                      <Mail className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.messagesNew}</p>
+                </Card>
+              </div>
 
-      {tab === 'dashboard' && dashboard && (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <Card className="p-4">
-              <p className="text-xs text-muted-foreground">{t('kpis.jobsPublished')}</p>
-              <p className="mt-1 text-2xl font-bold">{dashboard.kpis.jobsPublished}</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-xs text-muted-foreground">{t('kpis.applicationsNew')}</p>
-              <p className="mt-1 text-2xl font-bold">{dashboard.kpis.applicationsNew}</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-xs text-muted-foreground">{t('kpis.staffingNew')}</p>
-              <p className="mt-1 text-2xl font-bold">{dashboard.kpis.staffingNew}</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-xs text-muted-foreground">{t('kpis.auditsPending')}</p>
-              <p className="mt-1 text-2xl font-bold text-amber-600">{dashboard.kpis.auditsPending}</p>
-            </Card>
-            <Card className="p-4">
-              <p className="text-xs text-muted-foreground">{t('kpis.messagesNew')}</p>
-              <p className="mt-1 text-2xl font-bold">{dashboard.kpis.messagesNew}</p>
-            </Card>
-          </div>
+              <AdminDashboardCharts
+                locale={locale}
+                applications={applications}
+                leads={leads}
+                audits={audits}
+                messages={messages}
+                profilesCount={profiles.length}
+                jobsCount={jobs.length}
+              />
 
-          <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
-            <div>
-              <h2 className="text-sm font-bold">{t('rgpdPurge.title')}</h2>
-              <p className="text-xs text-muted-foreground">{t('rgpdPurge.description')}</p>
+              <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+                <div>
+                  <h2 className="text-sm font-bold">{t('rgpdPurge.title')}</h2>
+                  <p className="text-xs text-muted-foreground">{t('rgpdPurge.description')}</p>
+                </div>
+                <Button size="sm" variant="outline" disabled={purging} onClick={handleRgpdPurge}>
+                  {purging ? t('rgpdPurge.running') : t('rgpdPurge.button')}
+                </Button>
+              </Card>
+
+              {dashboard.auditsUrgent.length > 0 && (
+                <Card className="border-rose-300 bg-rose-50 p-5 dark:border-rose-500/40 dark:bg-rose-500/10">
+                  <h2 className="text-sm font-bold text-rose-900 dark:text-rose-300">
+                    {t('urgentAlert', { count: dashboard.auditsUrgent.length })}
+                  </h2>
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {dashboard.auditsUrgent.map((a) => (
+                      <li key={a._id}>
+                        <strong>{a.organizationName}</strong> ({a.websiteUrl}) — {t('dueLabel')}{' '}
+                        {new Date(a.dueAt).toLocaleString(dateLocale)}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
             </div>
-            <Button size="sm" variant="outline" disabled={purging} onClick={handleRgpdPurge}>
-              {purging ? t('rgpdPurge.running') : t('rgpdPurge.button')}
-            </Button>
-          </Card>
-
-          {dashboard.auditsUrgent.length > 0 && (
-            <Card className="border-rose-300 bg-rose-50 p-5 dark:border-rose-500/40 dark:bg-rose-500/10">
-              <h2 className="text-sm font-bold text-rose-900 dark:text-rose-300">
-                {t('urgentAlert', { count: dashboard.auditsUrgent.length })}
-              </h2>
-              <ul className="mt-2 space-y-1 text-xs">
-                {dashboard.auditsUrgent.map((a) => (
-                  <li key={a._id}>
-                    <strong>{a.organizationName}</strong> ({a.websiteUrl}) — {t('dueLabel')}{' '}
-                    {new Date(a.dueAt).toLocaleString(dateLocale)}
-                  </li>
-                ))}
-              </ul>
-            </Card>
           )}
-        </div>
-      )}
 
       {tab === 'audits' && (
         <div className="space-y-4">
@@ -928,6 +949,8 @@ export default function AdminPage() {
           ))}
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }
