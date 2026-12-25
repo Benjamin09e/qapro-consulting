@@ -5,6 +5,7 @@ import { COMPANY } from '@qapro/shared';
 import { Providers } from '@/components/Providers';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { ConditionalFooter } from '@/components/ConditionalFooter';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -49,7 +50,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="main-content" className="flex-1">
             {children}
           </main>
-          <Footer />
+          <ConditionalFooter>
+            <Footer />
+          </ConditionalFooter>
         </Providers>
       </body>
     </html>

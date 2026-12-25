@@ -31,6 +31,30 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
     window.location.reload();
   };
 
+  if (pathname.startsWith('/admin')) {
+    return (
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
+        <div className="mx-auto flex max-w-7xl items-center px-4 py-3 sm:px-6 lg:px-8">
+          <Link href="/" className="group flex items-center gap-2.5 font-bold tracking-tight">
+            <div className="relative overflow-hidden rounded-xl ring-1 ring-border/80 transition-transform duration-200 group-hover:scale-105">
+              <Image
+                src="/logo.jpeg"
+                alt="QA Pro Consulting"
+                width={36}
+                height={36}
+                className="h-9 w-9 object-cover"
+                priority
+              />
+            </div>
+            <span className="text-base font-extrabold tracking-tight sm:text-lg">
+              QA Pro <span className="text-primary">Consulting</span>
+            </span>
+          </Link>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
       <nav
