@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -25,7 +26,8 @@ export type AdminTab =
   | 'applications'
   | 'profiles'
   | 'leads'
-  | 'messages';
+  | 'messages'
+  | 'account';
 
 export interface AdminSidebarProps {
   title: string;
@@ -47,6 +49,7 @@ export interface AdminSidebarProps {
     profiles: string;
     leads: string;
     messages: string;
+    account: string;
     logout: string;
     exporting: string;
     exports: {
@@ -73,6 +76,7 @@ const NAV_ITEMS: Array<{
   { id: 'profiles', icon: Users, countKey: 'profiles' },
   { id: 'leads', icon: Building2, countKey: 'leads' },
   { id: 'messages', icon: Mail, countKey: 'messages' },
+  { id: 'account', icon: UserCog },
 ];
 
 export function AdminSidebar({

@@ -452,6 +452,7 @@ export default function AdminPage() {
             profiles: t('tabs.profiles', { count: profiles.length }).replace(/\s*\(\d+\)\s*$/, ''),
             leads: t('tabs.leads', { count: leads.length }).replace(/\s*\(\d+\)\s*$/, ''),
             messages: t('tabs.messages', { count: messages.length }).replace(/\s*\(\d+\)\s*$/, ''),
+            account: locale === 'en' ? 'Account' : 'Compte',
             logout: t('logout'),
             exporting: t('exporting'),
             exports: {
@@ -1008,6 +1009,44 @@ export default function AdminPage() {
           ))}
         </div>
       )}
+          {tab === 'account' && (
+            <Card className="p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-5">
+                <div>
+                  <h2 className="text-xl font-extrabold tracking-tight">
+                    {locale === 'en' ? 'Admin Account' : 'Compte Administrateur'}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {locale === 'en'
+                      ? 'Manage your active back-office session.'
+                      : 'Gérez votre session active sur le back-office.'}
+                  </p>
+                </div>
+                <Badge variant="success">
+                  {locale === 'en' ? 'Active session' : 'Session active'}
+                </Badge>
+              </div>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-border/60 bg-muted/40 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('emailLabel')}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold">{email}</p>
+                </div>
+                <div className="rounded-xl border border-border/60 bg-muted/40 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {locale === 'en' ? 'Role' : 'Rôle'}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold">Super Admin</p>
+                </div>
+              </div>
+              <div className="mt-6 flex justify-end">
+                <Button variant="danger" onClick={handleLogout}>
+                  {t('logout')}
+                </Button>
+              </div>
+            </Card>
+          )}
         </div>
       </div>
     </div>
