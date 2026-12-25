@@ -140,9 +140,9 @@ export default async function HomePage() {
       {/* Indicators & Countdown Banner */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <FadeIn>
-          <Card className="grid gap-8 bg-gradient-to-br from-card via-card to-primary/[0.03] p-7 sm:p-10 lg:grid-cols-4 lg:items-center">
+          <Card className="grid gap-6 bg-gradient-to-br from-card via-card to-primary/[0.03] p-6 sm:p-8 lg:grid-cols-4 lg:items-center">
             <div>
-              <p className="text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
+              <p className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
                 <AnimatedCounter target={33} />
                 {tHome('stats.indicatorsSuffix')}
               </p>
@@ -151,7 +151,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div>
-              <p className="text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
+              <p className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
                 {tHome('stats.reviewPrefix')}
                 <AnimatedCounter target={48} suffix={tHome('stats.reviewSuffix')} />
               </p>
@@ -160,7 +160,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div>
-              <p className="text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
+              <p className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary sm:text-2xl">
                 <AnimatedCounter target={6} />
                 {tHome('stats.profilesSuffix')}
               </p>
