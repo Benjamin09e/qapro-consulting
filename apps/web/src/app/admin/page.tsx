@@ -68,6 +68,15 @@ export default function AdminPage() {
   const [tab, setTab] = React.useState<AdminTab>('dashboard');
   const [searchQuery, setSearchQuery] = React.useState('');
 
+  React.useEffect(() => {
+    const handler = (e: Event) => {
+      const next = (e as CustomEvent<AdminTab>).detail;
+      if (next) setTab(next);
+    };
+    window.addEventListener('admin:tab', handler);
+    return () => window.removeEventListener('admin:tab', handler);
+  }, []);
+
   const matchesSearch = (values: Array<string | undefined | null>) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;

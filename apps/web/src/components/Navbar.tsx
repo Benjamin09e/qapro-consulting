@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { LayoutDashboard, Menu, Moon, Sun, X } from 'lucide-react';
+import { LayoutDashboard, Menu, Moon, Sun, UserCog, X } from 'lucide-react';
 
 const NAV_ITEMS = [
   { href: '/', key: 'home' },
@@ -34,7 +34,7 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
   if (pathname.startsWith('/admin')) {
     return (
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/75 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
-        <div className="mx-auto flex max-w-7xl items-center px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" className="group flex items-center gap-2.5 font-bold tracking-tight">
             <div className="relative overflow-hidden rounded-xl ring-1 ring-border/80 transition-transform duration-200 group-hover:scale-105">
               <Image
@@ -50,6 +50,15 @@ export function Navbar({ locale = 'fr' }: { locale?: string }) {
               QA Pro <span className="text-primary">Consulting</span>
             </span>
           </Link>
+
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('admin:tab', { detail: 'account' }))}
+            className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/80 px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm transition-all hover:border-primary/40 hover:bg-muted"
+          >
+            <UserCog className="h-4 w-4 text-primary" />
+            <span>{locale === 'en' ? 'Account' : 'Compte'}</span>
+          </button>
         </div>
       </header>
     );
