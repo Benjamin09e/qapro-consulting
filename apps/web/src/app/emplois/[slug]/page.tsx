@@ -67,17 +67,20 @@ export default async function JobDetailPage({
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-14 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <Link href="/emplois" className="text-sm font-medium text-primary hover:underline">
+      <Link
+        href="/emplois"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+      >
         {t('backToJobs')}
       </Link>
 
-      <Card className="p-6 sm:p-8">
+      <Card className="p-7 sm:p-10">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">{tCommon(`modes.${job.mode}`)}</Badge>
           <Badge variant="outline">{tCommon(`durations.${job.duration}`)}</Badge>
@@ -86,8 +89,8 @@ export default async function JobDetailPage({
           </span>
         </div>
 
-        <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl">{job.title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-4xl">{job.title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           {job.location} {job.startDate ? `• ${t('startDatePrefix')}${job.startDate}` : ''}
         </p>
 

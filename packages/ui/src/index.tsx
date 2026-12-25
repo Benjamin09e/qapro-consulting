@@ -14,20 +14,20 @@ export function Badge({
   variant?: 'default' | 'secondary' | 'outline' | 'success' | 'warning' | 'danger';
 }) {
   const variants: Record<string, string> = {
-    default: 'bg-primary text-primary-foreground',
-    secondary: 'bg-secondary text-secondary-foreground',
-    outline: 'border border-border text-foreground',
+    default: 'bg-primary/10 text-primary border border-primary/20',
+    secondary: 'bg-secondary/80 text-secondary-foreground border border-border/60',
+    outline: 'border border-border/80 bg-background/60 text-foreground',
     success:
-      'bg-emerald-50 text-emerald-800 border border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+      'bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 dark:text-emerald-300',
     warning:
-      'bg-amber-50 text-amber-900 border border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+      'bg-amber-500/10 text-amber-800 border border-amber-500/25 dark:text-amber-300',
     danger:
-      'bg-rose-50 text-rose-800 border border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+      'bg-rose-500/10 text-rose-700 border border-rose-500/25 dark:text-rose-300',
   };
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors',
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-tight transition-colors',
         variants[variant],
         className,
       )}
@@ -40,7 +40,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return (
     <div
       className={cn(
-        'rounded-2xl border border-border bg-card text-card-foreground shadow-sm',
+        'rounded-2xl border border-border/80 bg-card/95 text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.03)] backdrop-blur-sm transition-all duration-200',
         className,
       )}
       {...props}
@@ -49,7 +49,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 }
 
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('animate-pulse rounded-md bg-muted', className)} {...props} />;
+  return <div className={cn('animate-pulse rounded-xl bg-muted', className)} {...props} />;
 }
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -60,23 +60,25 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'default', size = 'md', type = 'button', ...props }, ref) => {
     const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
-      default: 'bg-primary text-primary-foreground hover:opacity-90',
-      secondary: 'bg-secondary text-secondary-foreground hover:opacity-90',
-      outline: 'border border-border bg-background text-foreground hover:bg-muted',
-      ghost: 'text-foreground hover:bg-muted',
-      danger: 'bg-rose-600 text-white hover:bg-rose-700',
+      default:
+        'bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:brightness-110',
+      secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+      outline:
+        'border border-border/80 bg-background/80 text-foreground hover:bg-muted/80 hover:border-border',
+      ghost: 'text-foreground hover:bg-muted/80',
+      danger: 'bg-rose-600 text-white shadow-sm shadow-rose-600/20 hover:bg-rose-700',
     };
     const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
       sm: 'px-3 py-1.5 text-xs',
-      md: 'px-4 py-2 text-sm',
-      lg: 'px-5 py-3 text-sm',
+      md: 'px-4 py-2.5 text-sm',
+      lg: 'px-6 py-3 text-sm',
     };
     return (
       <button
         ref={ref}
         type={type}
         className={cn(
-          'inline-flex items-center justify-center rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-50',
+          'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50',
           variants[variant],
           sizes[size],
           className,
@@ -96,7 +98,7 @@ export const Input = React.forwardRef<
     <input
       ref={ref}
       className={cn(
-        'h-10 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50',
+        'h-11 w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-sm text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}

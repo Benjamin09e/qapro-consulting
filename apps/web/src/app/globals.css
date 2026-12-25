@@ -6,25 +6,25 @@
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
-  --primary: #0369a1;
+  --primary: #0284c7;
   --primary-foreground: #ffffff;
   --secondary: #e2e8f0;
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;
   --muted-foreground: #475569;
-  --border: #cbd5e1;
+  --border: #e2e8f0;
 }
 
 .dark {
-  --background: #020617;
+  --background: #060913;
   --foreground: #f8fafc;
-  --card: #0f172a;
+  --card: #0d1323;
   --card-foreground: #f8fafc;
   --primary: #38bdf8;
-  --primary-foreground: #020617;
+  --primary-foreground: #04101f;
   --secondary: #1e293b;
   --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
+  --muted: #131c31;
   --muted-foreground: #94a3b8;
   --border: #1e293b;
 }
@@ -41,6 +41,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -51,4 +52,18 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.dark .bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
 }

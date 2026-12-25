@@ -1,10 +1,17 @@
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { COMPANY } from '@qapro/shared';
 import { Providers } from '@/components/Providers';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import './globals.css';
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta');
@@ -26,10 +33,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ]);
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={plusJakarta.variable} suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen flex flex-col font-sans antialiased"
+        className="min-h-screen flex flex-col font-sans antialiased selection:bg-primary/20 selection:text-primary"
       >
         <Providers locale={locale} messages={messages}>
           <a

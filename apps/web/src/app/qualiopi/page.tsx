@@ -42,15 +42,15 @@ export default async function QualiopiPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-20 px-4 py-14 sm:px-6 lg:px-8">
       {/* Header & Regulatory Context */}
-      <section className="space-y-4">
-        <Badge variant="secondary">{t('badge')}</Badge>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('title')}</h1>
-        <p className="max-w-3xl text-base text-muted-foreground">
+      <section className="space-y-5">
+        <Badge variant="default">{t('badge')}</Badge>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{t('title')}</h1>
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           {t('regulatoryContext', { decree: QUALIOPI_V10.decree, order: QUALIOPI_V10.order })}
         </p>
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 sm:p-5 text-sm font-semibold text-amber-950 dark:text-amber-200">
           {tCommon('disclaimer')}
         </div>
       </section>
@@ -74,10 +74,10 @@ export default async function QualiopiPage() {
             desc: t('steps.step3Desc'),
           },
         ].map((item) => (
-          <Card key={item.step} className="p-6">
+          <Card key={item.step} className="p-7 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg">
             <Badge variant="outline">{item.step}</Badge>
-            <h2 className="mt-3 text-lg font-bold">{item.title}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{item.desc}</p>
+            <h2 className="mt-4 text-lg font-bold tracking-tight">{item.title}</h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{item.desc}</p>
           </Card>
         ))}
       </section>

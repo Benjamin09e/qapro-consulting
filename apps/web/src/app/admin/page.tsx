@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   APPLICATION_STATUSES,
@@ -63,6 +64,7 @@ export default function AdminPage() {
   const [checkingAuth, setCheckingAuth] = React.useState(true);
   const [email, setEmail] = React.useState('admin@qapro-consulting.fr');
   const [password, setPassword] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
   const [tab, setTab] = React.useState<AdminTab>('dashboard');
   const [searchQuery, setSearchQuery] = React.useState('');
 
@@ -394,13 +396,23 @@ export default function AdminPage() {
             </div>
             <div>
               <label className="block text-sm font-medium">{t('passwordLabel')}</label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="mt-1"
-              />
+              <div className="relative mt-1">
+                <Input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <Button type="submit" className="w-full" size="lg">
               {t('loginSubmit')}

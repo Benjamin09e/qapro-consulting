@@ -41,19 +41,23 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('title')}</h1>
-      <p className="mt-2 text-base text-muted-foreground">{t('subtitle')}</p>
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="max-w-2xl">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{t('title')}</h1>
+        <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          {t('subtitle')}
+        </p>
+      </div>
 
-      <Card className="mt-8 p-6 sm:p-8">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <Card className="mt-10 p-7 sm:p-10">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
           <input type="text" tabIndex={-1} autoComplete="off" className="hidden" {...register('website')} />
 
           <div>
-            <label className="block text-sm font-medium">{t('profileLabel')}</label>
+            <label className="block text-sm font-semibold">{t('profileLabel')}</label>
             <select
               {...register('profile')}
-              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+              className="mt-1.5 h-11 w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-sm transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
             >
               {CONTACT_PROFILES.map((p) => (
                 <option key={p} value={p}>
@@ -65,39 +69,39 @@ export default function ContactPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium">{t('fullNameLabel')}</label>
+              <label className="block text-sm font-semibold">{t('fullNameLabel')}</label>
               <input
                 {...register('fullName')}
-                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                className="mt-1.5 h-11 w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-sm transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
               />
               {errors.fullName && <p className="mt-1 text-xs text-rose-500">{errors.fullName.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium">{t('emailLabel')}</label>
+              <label className="block text-sm font-semibold">{t('emailLabel')}</label>
               <input
                 type="email"
                 {...register('email')}
-                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                className="mt-1.5 h-11 w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-sm transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
               />
               {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium">{t('subjectLabel')}</label>
+            <label className="block text-sm font-semibold">{t('subjectLabel')}</label>
             <input
               {...register('subject')}
-              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+              className="mt-1.5 h-11 w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2 text-sm transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
             />
             {errors.subject && <p className="mt-1 text-xs text-rose-500">{errors.subject.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium">{t('messageLabel')}</label>
+            <label className="block text-sm font-semibold">{t('messageLabel')}</label>
             <textarea
               rows={5}
               {...register('message')}
-              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-sm transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
             />
             {errors.message && <p className="mt-1 text-xs text-rose-500">{errors.message.message}</p>}
           </div>

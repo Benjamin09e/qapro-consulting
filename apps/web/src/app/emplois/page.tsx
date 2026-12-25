@@ -30,18 +30,20 @@ export default async function EmploisPage() {
   const [t, initialData] = await Promise.all([getTranslations('jobs'), getInitialJobs()]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('title')}</h1>
-        <p className="mt-2 text-base text-muted-foreground">{t('subtitle')}</p>
+    <div className="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
+      <div className="max-w-3xl">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{t('title')}</h1>
+        <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          {t('subtitle')}
+        </p>
       </div>
 
       <JobsExplorer initialData={initialData} />
 
       <section id="profil-spontane" className="mx-auto max-w-3xl">
-        <Card className="p-6 sm:p-8">
-          <h2 className="text-2xl font-bold">{t('spontaneousTitle')}</h2>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">{t('spontaneousSubtitle')}</p>
+        <Card className="p-7 sm:p-10">
+          <h2 className="text-2xl font-extrabold tracking-tight">{t('spontaneousTitle')}</h2>
+          <p className="mt-1.5 mb-7 text-sm text-muted-foreground">{t('spontaneousSubtitle')}</p>
           <SpontaneousProfileForm />
         </Card>
       </section>
