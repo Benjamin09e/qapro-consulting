@@ -32,6 +32,7 @@ import {
   Building2,
   FileText,
   Mail,
+  Search,
   ShieldAlert,
 } from 'lucide-react';
 import { AdminSidebar, type AdminTab } from '@/components/admin/AdminSidebar';
@@ -479,14 +480,17 @@ export default function AdminPage() {
         />
 
         <div className="min-w-0 flex-1 space-y-6">
-          {tab !== 'dashboard' && (
-            <div className="flex items-center gap-2">
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={locale === 'en' ? 'Filter by keyword (name, email, title...)' : 'Filtrer par mot-clé (nom, e-mail, titre...)'}
-                className="max-w-sm"
-              />
+          {tab !== 'dashboard' && tab !== 'account' && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/80 p-3.5 shadow-sm backdrop-blur-sm">
+              <div className="relative flex-1 min-w-[220px] max-w-md">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={locale === 'en' ? 'Filter by keyword (name, email, title...)' : 'Filtrer par mot-clé (nom, e-mail, titre...)'}
+                  className="pl-10"
+                />
+              </div>
               {searchQuery && (
                 <Button variant="ghost" size="sm" onClick={() => setSearchQuery('')}>
                   {locale === 'en' ? 'Clear' : 'Effacer'}
@@ -497,50 +501,50 @@ export default function AdminPage() {
           {tab === 'dashboard' && dashboard && (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                <Card className="relative overflow-hidden p-4">
+                <Card className="relative overflow-hidden p-5 hover:-translate-y-0.5 hover:shadow-md">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.jobsPublished')}</p>
-                    <span className="rounded-lg bg-violet-500/10 p-2 text-violet-600 dark:text-violet-400">
+                    <p className="text-xs font-semibold text-muted-foreground">{t('kpis.jobsPublished')}</p>
+                    <span className="rounded-xl bg-violet-500/10 p-2.5 text-violet-600 ring-1 ring-violet-500/20 dark:text-violet-400">
                       <Briefcase className="h-4 w-4" />
                     </span>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.jobsPublished}</p>
+                  <p className="mt-3 text-3xl font-extrabold tracking-tight">{dashboard.kpis.jobsPublished}</p>
                 </Card>
-                <Card className="relative overflow-hidden p-4">
+                <Card className="relative overflow-hidden p-5 hover:-translate-y-0.5 hover:shadow-md">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.applicationsNew')}</p>
-                    <span className="rounded-lg bg-indigo-500/10 p-2 text-indigo-600 dark:text-indigo-400">
+                    <p className="text-xs font-semibold text-muted-foreground">{t('kpis.applicationsNew')}</p>
+                    <span className="rounded-xl bg-indigo-500/10 p-2.5 text-indigo-600 ring-1 ring-indigo-500/20 dark:text-indigo-400">
                       <FileText className="h-4 w-4" />
                     </span>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.applicationsNew}</p>
+                  <p className="mt-3 text-3xl font-extrabold tracking-tight">{dashboard.kpis.applicationsNew}</p>
                 </Card>
-                <Card className="relative overflow-hidden p-4">
+                <Card className="relative overflow-hidden p-5 hover:-translate-y-0.5 hover:shadow-md">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.staffingNew')}</p>
-                    <span className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+                    <p className="text-xs font-semibold text-muted-foreground">{t('kpis.staffingNew')}</p>
+                    <span className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
                       <Building2 className="h-4 w-4" />
                     </span>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.staffingNew}</p>
+                  <p className="mt-3 text-3xl font-extrabold tracking-tight">{dashboard.kpis.staffingNew}</p>
                 </Card>
-                <Card className="relative overflow-hidden p-4">
+                <Card className="relative overflow-hidden p-5 hover:-translate-y-0.5 hover:shadow-md">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.auditsPending')}</p>
-                    <span className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400">
+                    <p className="text-xs font-semibold text-muted-foreground">{t('kpis.auditsPending')}</p>
+                    <span className="rounded-xl bg-amber-500/10 p-2.5 text-amber-600 ring-1 ring-amber-500/20 dark:text-amber-400">
                       <ShieldAlert className="h-4 w-4" />
                     </span>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold text-amber-600">{dashboard.kpis.auditsPending}</p>
+                  <p className="mt-3 text-3xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">{dashboard.kpis.auditsPending}</p>
                 </Card>
-                <Card className="relative overflow-hidden p-4">
+                <Card className="relative overflow-hidden p-5 hover:-translate-y-0.5 hover:shadow-md">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-muted-foreground">{t('kpis.messagesNew')}</p>
-                    <span className="rounded-lg bg-pink-500/10 p-2 text-pink-600 dark:text-pink-400">
+                    <p className="text-xs font-semibold text-muted-foreground">{t('kpis.messagesNew')}</p>
+                    <span className="rounded-xl bg-pink-500/10 p-2.5 text-pink-600 ring-1 ring-pink-500/20 dark:text-pink-400">
                       <Mail className="h-4 w-4" />
                     </span>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold">{dashboard.kpis.messagesNew}</p>
+                  <p className="mt-3 text-3xl font-extrabold tracking-tight">{dashboard.kpis.messagesNew}</p>
                 </Card>
               </div>
 
