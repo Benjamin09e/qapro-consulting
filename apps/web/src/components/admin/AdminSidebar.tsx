@@ -209,7 +209,7 @@ export function AdminSidebar({
   return (
     <>
       {/* Mobile top bar */}
-      <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 shadow-sm lg:hidden">
+      <div className="flex items-center justify-between rounded-2xl border border-border/60 bg-card/90 px-4 py-3 shadow-sm backdrop-blur-xl lg:hidden">
         <div className="flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-primary" />
           <span className="text-sm font-bold">{labels[tab]}</span>
@@ -226,14 +226,14 @@ export function AdminSidebar({
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-md lg:hidden">
+        <div className="rounded-2xl border border-border/60 bg-card/95 p-4 shadow-lg backdrop-blur-xl lg:hidden">
           {navContent(false)}
         </div>
       )}
 
       {/* Desktop sticky sidebar */}
       <aside
-        className={`hidden shrink-0 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-200 lg:sticky lg:top-20 lg:block lg:self-start ${
+        className={`hidden shrink-0 rounded-2xl border border-border/60 bg-card/90 p-4 shadow-sm backdrop-blur-xl transition-all duration-200 lg:sticky lg:top-20 lg:block lg:self-start ${
           collapsed ? 'w-[74px]' : 'w-64'
         }`}
       >

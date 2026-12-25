@@ -379,11 +379,17 @@ export default function AdminPage() {
 
   if (!authenticated) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <Card className="p-6 sm:p-8">
-          <h1 className="text-2xl font-bold">{t('loginTitle')}</h1>
-          <p className="mt-1 mb-6 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
-          <form onSubmit={handleLogin} className="space-y-4">
+      <div className="relative mx-auto max-w-md px-4 py-20">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-6 -z-10 flex justify-center blur-3xl"
+        >
+          <div className="h-48 w-72 rounded-full bg-primary/15" />
+        </div>
+        <Card className="p-7 sm:p-9">
+          <h1 className="text-2xl font-extrabold tracking-tight">{t('loginTitle')}</h1>
+          <p className="mt-1.5 mb-7 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
+          <form onSubmit={handleLogin} className="space-y-5">
             <div>
               <label className="block text-sm font-medium">{t('emailLabel')}</label>
               <Input
