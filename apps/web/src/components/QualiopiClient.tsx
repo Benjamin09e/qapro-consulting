@@ -14,6 +14,13 @@ import {
   type SelfAssessmentAnswer,
   type SiteAuditCreateInput,
 } from '@qapro/shared';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronRight,
+  FileText,
+  Sparkles,
+} from 'lucide-react';
 import { Badge, Card } from '@qapro/ui';
 import { apiFetch } from '@/lib/api';
 import { TurnstileField } from '@/components/TurnstileField';
@@ -24,20 +31,22 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
   const [selected, setSelected] = React.useState<QualiopiIndicatorSeed | null>(
     indicators[0] ?? null,
   );
+  const [detailTab, setDetailTab] = React.useState<'overview' | 'proofs'>('overview');
 
   const filtered =
     criterion === 'all' ? indicators : indicators.filter((i) => i.criterion === criterion);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-6">
+      {/* Criteria Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card/50 p-2 backdrop-blur-sm">
         <button
           type="button"
           onClick={() => setCriterion('all')}
-          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+          className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
             criterion === 'all'
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'border-border'
+              ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+              : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
           }`}
         >
           {t('all', { count: indicators.length })}
@@ -47,10 +56,10 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
             key={c.number}
             type="button"
             onClick={() => setCriterion(c.number)}
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
+            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
               criterion === c.number
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border'
+                ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
             }`}
           >
             {t('criterion', { number: c.number })}
@@ -58,55 +67,139 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="max-h-[460px] space-y-2 overflow-y-auto pr-1 lg:col-span-1">
-          {filtered.map((ind) => (
-            <button
-              key={ind.number}
-              type="button"
-              onClick={() => setSelected(ind)}
-              className={`w-full rounded-xl border p-3 text-left text-sm transition-colors ${
-                selected?.number === ind.number
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border bg-card hover:bg-muted'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-primary">
-                  {t('indicator', { number: ind.number })}
-                </span>
-                {ind.cfaSpecific && <Badge variant="warning">{t('cfaBadge')}</Badge>}
-              </div>
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{ind.title}</p>
-            </button>
-          ))}
+      {/* Master-Detail Explorer */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left: Compact Indicator List */}
+        <div className="max-h-[480px] space-y-2 overflow-y-auto pr-1.5 lg:col-span-5">
+          {filtered.map((ind) => {
+            const isSelected = selected?.number === ind.number;
+            return (
+              <button
+                key={ind.number}
+                type="button"
+                onClick={() => {
+                  setSelected(ind);
+                  setDetailTab('overview');
+                }}
+                className={`group flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                  isSelected
+                    ? 'border-primary/50 bg-primary/10 shadow-sm ring-1 ring-primary/20'
+                    : 'border-border/60 bg-card/60 hover:border-border hover:bg-card'
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-xs font-bold tracking-wide ${
+                        isSelected ? 'text-primary' : 'text-foreground'
+                      }`}
+                    >
+                      {t('indicator', { number: ind.number })}
+                    </span>
+                    {ind.cfaSpecific && <Badge variant="warning">{t('cfaBadge')}</Badge>}
+                  </div>
+                  <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{ind.title}</p>
+                </div>
+                <ChevronRight
+                  className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                    isSelected
+                      ? 'translate-x-0.5 text-primary'
+                      : 'text-muted-foreground/40 group-hover:translate-x-0.5 group-hover:text-muted-foreground'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
 
-        <Card className="p-6 lg:col-span-2">
+        {/* Right: Airy, Tabbed Detail Card */}
+        <Card className="flex flex-col justify-between rounded-3xl border-border/60 bg-card/85 p-6 shadow-xl shadow-primary/5 backdrop-blur-xl sm:p-8 lg:col-span-7">
           {selected ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Badge>{t('criterion', { number: selected.criterion })}</Badge>
-                <Badge variant="outline">{t('indicator', { number: selected.number })}</Badge>
-                {selected.cfaSpecific && <Badge variant="warning">{t('cfaSpecific')}</Badge>}
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge>{t('criterion', { number: selected.criterion })}</Badge>
+                  <Badge variant="outline">{t('indicator', { number: selected.number })}</Badge>
+                  {selected.cfaSpecific && <Badge variant="warning">{t('cfaSpecific')}</Badge>}
+                </div>
+
+                {/* Clean 2-tab switcher to avoid information overload */}
+                <div className="inline-flex rounded-xl border border-border/60 bg-muted/40 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setDetailTab('overview')}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      detailTab === 'overview'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    Vue générale
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDetailTab('proofs')}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      detailTab === 'proofs'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    Preuves & Risques
+                  </button>
+                </div>
               </div>
-              <h3 className="text-xl font-bold">{selected.title}</h3>
-              <p className="text-sm text-muted-foreground">{selected.description}</p>
-              <div className="rounded-xl bg-primary/5 p-4 text-sm">
-                <p className="font-semibold text-primary">{t('v10Changes')}</p>
-                <p className="mt-1 text-muted-foreground">{selected.v10Changes}</p>
-              </div>
+
               <div>
-                <p className="text-sm font-semibold">{t('expectedProofs')}</p>
-                <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">
-                  {selected.expectedProofs.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
+                <h3 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  {selected.title}
+                </h3>
               </div>
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-                <strong>{t('watchOut')}</strong> {selected.nonConformityRisks}
-              </div>
+
+              {detailTab === 'overview' ? (
+                <div className="space-y-5">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {selected.description}
+                  </p>
+                  <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm">
+                    <div className="flex items-center gap-2 font-semibold text-primary">
+                      <Sparkles className="h-4 w-4 shrink-0" />
+                      <span>{t('v10Changes')}</span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                      {selected.v10Changes}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="rounded-2xl border border-border/60 bg-muted/25 p-4">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <FileText className="h-4 w-4 text-primary" />
+                      <span>{t('expectedProofs')}</span>
+                    </div>
+                    <ul className="mt-3 space-y-2">
+                      {selected.expectedProofs.map((p) => (
+                        <li
+                          key={p}
+                          className="flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground"
+                        >
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                          <span>{p}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-xs leading-relaxed text-rose-900 dark:text-rose-200">
+                    <div className="flex items-center gap-2 font-semibold">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500" />
+                      <span>{t('watchOut')}</span>
+                    </div>
+                    <p className="mt-1.5 opacity-90">{selected.nonConformityRisks}</p>
+                  </div>
+                </div>
+              )}
             </div>
           ) : null}
         </Card>
