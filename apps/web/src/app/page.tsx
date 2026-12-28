@@ -9,7 +9,7 @@ import {
   GraduationCap,
   MapPin,
   ShieldAlert,
-  Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import type { JobDTO, PaginatedResponse } from '@qapro/shared';
 import { Badge, Card } from '@qapro/ui';
@@ -52,7 +52,7 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="mx-auto max-w-3xl text-center">
             <Badge variant="default" className="mb-5 px-3.5 py-1 text-xs shadow-sm">
-              <Sparkles className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5" />
               {tHero('badge')}
             </Badge>
             <h1 className="bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-6xl sm:leading-[1.08]">

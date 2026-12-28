@@ -19,7 +19,7 @@ import {
   CheckCircle2,
   ChevronRight,
   FileText,
-  Sparkles,
+  Layers,
 } from 'lucide-react';
 import { Badge, Card } from '@qapro/ui';
 import { apiFetch } from '@/lib/api';
@@ -163,7 +163,7 @@ export function IndicatorsExplorer({ indicators }: { indicators: QualiopiIndicat
                   </p>
                   <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm">
                     <div className="flex items-center gap-2 font-semibold text-primary">
-                      <Sparkles className="h-4 w-4 shrink-0" />
+                      <Layers className="h-4 w-4 shrink-0" />
                       <span>{t('v10Changes')}</span>
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">

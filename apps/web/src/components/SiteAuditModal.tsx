@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, FileSearch, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, FileSearch, X } from 'lucide-react';
 import { Badge } from '@qapro/ui';
 import { SiteAuditForm } from '@/components/QualiopiClient';
 
@@ -56,7 +56,7 @@ export function SiteAuditModal({
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div className="max-w-xl space-y-2">
               <Badge variant="success">
-                <Sparkles className="h-3 w-3" />
+                <CheckCircle2 className="h-3 w-3" />
                 {badge}
               </Badge>
               <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
@@ -105,7 +105,7 @@ export function SiteAuditModal({
               <div className="flex items-start justify-between gap-4 border-b border-border/60 bg-gradient-to-r from-primary/[0.06] to-transparent px-6 py-5 sm:px-8">
                 <div>
                   <Badge variant="success" className="mb-2">
-                    <Sparkles className="h-3 w-3" />
+                    <CheckCircle2 className="h-3 w-3" />
                     {badge}
                   </Badge>
                   <h2

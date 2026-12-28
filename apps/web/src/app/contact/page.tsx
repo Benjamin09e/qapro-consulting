@@ -7,15 +7,16 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import {
+  Award,
   Building2,
   Clock,
   GraduationCap,
   Loader2,
   Mail,
+  MessageCircle,
   MessageSquare,
   Send,
   ShieldCheck,
-  Sparkles,
   User,
   UserCheck,
 } from 'lucide-react';
@@ -75,7 +76,7 @@ export default function ContactPage() {
       desc: t('highlights.responseDesc'),
     },
     {
-      icon: Sparkles,
+      icon: Award,
       title: t('highlights.expertiseTitle'),
       desc: t('highlights.expertiseDesc'),
     },
@@ -106,7 +107,7 @@ export default function ContactPage() {
             className="lg:col-span-5 lg:sticky lg:top-24"
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
+              <MessageCircle className="h-3.5 w-3.5" />
               <span>{t('badge')}</span>
             </div>
 

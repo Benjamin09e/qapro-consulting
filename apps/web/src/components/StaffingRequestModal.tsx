@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Building2, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Building2, Clock, X } from 'lucide-react';
 import { Badge } from '@qapro/ui';
 import { StaffingRequestForm } from '@/components/StaffingRequestForm';
 
@@ -54,7 +54,7 @@ export function StaffingRequestModal({
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div className="max-w-xl space-y-2">
               <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
-                <Sparkles className="h-3 w-3" />
+                <Clock className="h-3 w-3" />
                 48h
               </Badge>
               <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
@@ -106,7 +106,7 @@ export function StaffingRequestModal({
                     variant="outline"
                     className="mb-2 border-primary/30 bg-primary/10 text-primary"
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <Clock className="h-3 w-3" />
                     48h
                   </Badge>
                   <h2
