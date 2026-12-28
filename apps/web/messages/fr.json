@@ -265,16 +265,31 @@
     }
   },
   "contact": {
-    "title": "Contact",
-    "subtitle": "Une question sur un renfort QA, une mission ou l’audit Qualiopi V10 ?",
+    "badge": "Parlons de votre projet",
+    "title": "Contactez-nous",
+    "subtitle": "Une question sur un renfort QA, une mission ou l’audit Qualiopi V10 ? Notre équipe vous répond rapidement.",
     "profileLabel": "Votre profil *",
     "fullNameLabel": "Nom complet *",
-    "emailLabel": "E-mail *",
+    "fullNamePlaceholder": "Jean Dupont",
+    "emailLabel": "E-mail professionnel *",
+    "emailPlaceholder": "jean.dupont@entreprise.fr",
     "subjectLabel": "Objet *",
+    "subjectPlaceholder": "Ex. : Renfort QA Automation, Audit Qualiopi V10...",
     "messageLabel": "Message *",
+    "messagePlaceholder": "Décrivez votre besoin, vos délais ou votre question...",
     "rgpd": "J’accepte le traitement de mes données pour le suivi de ma demande (RGPD).",
     "submit": "Envoyer le message",
-    "successToast": "Message envoyé ! Nous vous répondrons rapidement."
+    "successToast": "Message envoyé ! Nous vous répondrons rapidement.",
+    "highlights": {
+      "responseTitle": "Réponse sous 24 h ouvrées",
+      "responseDesc": "Un interlocuteur dédié analyse votre demande et revient vers vous rapidement.",
+      "expertiseTitle": "Expertise QA & Qualiopi",
+      "expertiseDesc": "Accompagnement sur mesure pour vos projets IT, missions consultants et audits V10.",
+      "privacyTitle": "Confidentialité garantie",
+      "privacyDesc": "Vos échanges et données restent strictement confidentiels et conformes au RGPD."
+    },
+    "directTitle": "Échange direct",
+    "directDesc": "Vous préférez un premier contact par e-mail ? Écrivez-nous à"
   },
   "legal": {
     "mentions": {

@@ -265,16 +265,31 @@
     }
   },
   "contact": {
-    "title": "Contact",
-    "subtitle": "Questions about QA staffing, a mission, or Qualiopi V10 auditing?",
+    "badge": "Let's talk about your project",
+    "title": "Get in touch",
+    "subtitle": "Questions about QA staffing, a mission, or Qualiopi V10 auditing? Our team will get back to you promptly.",
     "profileLabel": "Your profile *",
     "fullNameLabel": "Full name *",
-    "emailLabel": "Email *",
+    "fullNamePlaceholder": "Jane Doe",
+    "emailLabel": "Work email *",
+    "emailPlaceholder": "jane.doe@company.com",
     "subjectLabel": "Subject *",
+    "subjectPlaceholder": "e.g., QA Automation staffing, Qualiopi V10 audit...",
     "messageLabel": "Message *",
+    "messagePlaceholder": "Tell us about your needs, timeline, or question...",
     "rgpd": "I agree to the processing of my data to follow up on my inquiry (GDPR).",
     "submit": "Send message",
-    "successToast": "Message sent! We will get back to you shortly."
+    "successToast": "Message sent! We will get back to you shortly.",
+    "highlights": {
+      "responseTitle": "Reply within 24 business hours",
+      "responseDesc": "A dedicated specialist reviews your inquiry and gets back to you quickly.",
+      "expertiseTitle": "QA & Qualiopi Expertise",
+      "expertiseDesc": "Tailored support for your IT projects, consultant missions, and V10 audits.",
+      "privacyTitle": "Guaranteed confidentiality",
+      "privacyDesc": "Your messages and data remain strictly confidential and GDPR-compliant."
+    },
+    "directTitle": "Direct contact",
+    "directDesc": "Prefer to reach out directly by email? Write to us at"
   },
   "legal": {
     "mentions": {
