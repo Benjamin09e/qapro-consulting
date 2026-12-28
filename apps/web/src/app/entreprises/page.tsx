@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { ArrowDownRight, Building2, CheckCircle2, Sparkles } from 'lucide-react';
+import { Building2, CheckCircle2 } from 'lucide-react';
 import { QA_ROLES } from '@qapro/shared';
 import { Badge, Card } from '@qapro/ui';
 import { FadeIn } from '@/components/MotionPrimitives';
-import { StaffingRequestForm } from '@/components/StaffingRequestForm';
+import { StaffingRequestModal } from '@/components/StaffingRequestModal';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('companies');
@@ -42,14 +42,12 @@ export default async function EntreprisesPage() {
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
               {t('subtitle')}
             </p>
-            <div className="mt-7">
-              <a
-                href="#demande"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition-all hover:brightness-110 active:scale-[0.98]"
-              >
-                {t('formTitle')}
-                <ArrowDownRight className="h-4 w-4" />
-              </a>
+            <div className="mt-8">
+              <StaffingRequestModal
+                title={t('formTitle')}
+                subtitle={t('formSubtitle')}
+                variant="hero"
+              />
             </div>
           </FadeIn>
         </div>
@@ -82,23 +80,13 @@ export default async function EntreprisesPage() {
         </div>
       </section>
 
-      {/* Staffing Request Form */}
-      <section id="demande" className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <Card className="relative overflow-hidden border-primary/25 bg-gradient-to-b from-primary/[0.03] to-card p-7 sm:p-10">
-          <div className="mb-7 flex items-start justify-between gap-4 border-b border-border/60 pb-6">
-            <div>
-              <Badge variant="outline" className="mb-2.5">
-                <Sparkles className="h-3 w-3 text-primary" />
-                48h
-              </Badge>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                {t('formTitle')}
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">{t('formSubtitle')}</p>
-            </div>
-          </div>
-          <StaffingRequestForm />
-        </Card>
+      {/* Staffing Request Modal Banner */}
+      <section id="demande" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <StaffingRequestModal
+          title={t('formTitle')}
+          subtitle={t('formSubtitle')}
+          variant="banner"
+        />
       </section>
     </div>
   );

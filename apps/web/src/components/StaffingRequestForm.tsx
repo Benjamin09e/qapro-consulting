@@ -16,7 +16,7 @@ import {
 import { apiFetch } from '@/lib/api';
 import { TurnstileField } from '@/components/TurnstileField';
 
-export function StaffingRequestForm() {
+export function StaffingRequestForm({ onSuccess }: { onSuccess?: () => void } = {}) {
   const t = useTranslations('companies.form');
   const tCommon = useTranslations('common');
   const [selectedSkills, setSelectedSkills] = React.useState<string[]>(['Playwright']);
@@ -56,6 +56,7 @@ export function StaffingRequestForm() {
       reset();
       setSelectedSkills(['Playwright']);
       setTurnstileResetKey((k) => k + 1);
+      onSuccess?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     }
