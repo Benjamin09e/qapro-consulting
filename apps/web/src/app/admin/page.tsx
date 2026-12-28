@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Lock, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   APPLICATION_STATUSES,
@@ -389,36 +389,42 @@ export default function AdminPage() {
 
   if (!authenticated) {
     return (
-      <div className="relative mx-auto max-w-md px-4 py-20">
+      <div className="relative flex min-h-[80vh] items-center justify-center px-4 py-16">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-6 -z-10 flex justify-center blur-3xl"
+          className="pointer-events-none absolute inset-x-0 top-10 -z-10 flex justify-center blur-3xl"
         >
-          <div className="h-48 w-72 rounded-full bg-primary/15" />
+          <div className="h-64 w-96 rounded-full bg-gradient-to-tr from-primary/25 via-primary/10 to-transparent opacity-70" />
         </div>
-        <Card className="p-7 sm:p-9">
-          <h1 className="text-2xl font-extrabold tracking-tight">{t('loginTitle')}</h1>
-          <p className="mt-1.5 mb-7 text-sm text-muted-foreground">{t('loginSubtitle')}</p>
+        <Card className="w-full max-w-md rounded-3xl border-border/60 bg-card/85 p-8 shadow-2xl shadow-primary/5 backdrop-blur-xl sm:p-10">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            <Lock className="h-3.5 w-3.5" />
+            <span>Back-office</span>
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('loginTitle')}</h1>
+          <p className="mt-2 mb-7 text-sm leading-relaxed text-muted-foreground">
+            {t('loginSubtitle')}
+          </p>
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium">{t('emailLabel')}</label>
+              <label className="block text-sm font-semibold">{t('emailLabel')}</label>
               <Input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="mt-1"
+                className="mt-1.5 h-11 rounded-xl bg-background/60"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium">{t('passwordLabel')}</label>
-              <div className="relative mt-1">
+              <label className="block text-sm font-semibold">{t('passwordLabel')}</label>
+              <div className="relative mt-1.5">
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="pr-10"
+                  className="h-11 rounded-xl bg-background/60 pr-10"
                 />
                 <button
                   type="button"
@@ -430,7 +436,7 @@ export default function AdminPage() {
                 </button>
               </div>
             </div>
-            <Button type="submit" className="w-full" size="lg">
+            <Button type="submit" className="h-11 w-full rounded-xl shadow-lg shadow-primary/20" size="lg">
               {t('loginSubmit')}
             </Button>
           </form>
@@ -440,64 +446,102 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <AdminSidebar
-          title={t('title')}
-          tab={tab}
-          onTabChange={setTab}
-          counts={{
-            audits: audits.length,
-            jobs: jobs.length,
-            applications: applications.length,
-            profiles: profiles.length,
-            leads: leads.length,
-            messages: messages.length,
-          }}
-          labels={{
-            dashboard: t('tabs.dashboard'),
-            audits: t('tabs.audits', { count: audits.length }).replace(/\s*\(\d+\)\s*$/, ''),
-            jobs: t('tabs.jobs', { count: jobs.length }).replace(/\s*\(\d+\)\s*$/, ''),
-            applications: t('tabs.applications', { count: applications.length }).replace(/\s*\(\d+\)\s*$/, ''),
-            profiles: t('tabs.profiles', { count: profiles.length }).replace(/\s*\(\d+\)\s*$/, ''),
-            leads: t('tabs.leads', { count: leads.length }).replace(/\s*\(\d+\)\s*$/, ''),
-            messages: t('tabs.messages', { count: messages.length }).replace(/\s*\(\d+\)\s*$/, ''),
-            account: locale === 'en' ? 'Account' : 'Compte',
-            logout: t('logout'),
-            exporting: t('exporting'),
-            exports: {
-              applications: t('exports.applications'),
-              staffingRequests: t('exports.staffingRequests'),
-              siteAudits: t('exports.siteAudits'),
-              profiles: t('exports.profiles'),
-            },
-          }}
-          exporting={exporting}
-          onExport={(resource, filename) =>
-            downloadAuthenticatedFile(`/admin/export/${resource}`, filename, resource)
-          }
-          onLogout={handleLogout}
-        />
+    <div className="relative min-h-screen overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 -top-40 -z-10 flex justify-center blur-3xl"
+      >
+        <div className="h-72 w-[48rem] rounded-full bg-gradient-to-tr from-primary/15 via-primary/5 to-transparent opacity-60" />
+      </div>
 
-        <div className="min-w-0 flex-1 space-y-6">
-          {tab !== 'dashboard' && tab !== 'account' && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/80 p-3.5 shadow-sm backdrop-blur-sm">
-              <div className="relative flex-1 min-w-[220px] max-w-md">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={locale === 'en' ? 'Filter by keyword (name, email, title...)' : 'Filtrer par mot-clé (nom, e-mail, titre...)'}
-                  className="pl-10"
-                />
+      <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          <AdminSidebar
+            title={t('title')}
+            tab={tab}
+            onTabChange={setTab}
+            counts={{
+              audits: audits.length,
+              jobs: jobs.length,
+              applications: applications.length,
+              profiles: profiles.length,
+              leads: leads.length,
+              messages: messages.length,
+            }}
+            labels={{
+              dashboard: t('tabs.dashboard'),
+              audits: t('tabs.audits', { count: audits.length }).replace(/\s*\(\d+\)\s*$/, ''),
+              jobs: t('tabs.jobs', { count: jobs.length }).replace(/\s*\(\d+\)\s*$/, ''),
+              applications: t('tabs.applications', { count: applications.length }).replace(/\s*\(\d+\)\s*$/, ''),
+              profiles: t('tabs.profiles', { count: profiles.length }).replace(/\s*\(\d+\)\s*$/, ''),
+              leads: t('tabs.leads', { count: leads.length }).replace(/\s*\(\d+\)\s*$/, ''),
+              messages: t('tabs.messages', { count: messages.length }).replace(/\s*\(\d+\)\s*$/, ''),
+              account: locale === 'en' ? 'Account' : 'Compte',
+              logout: t('logout'),
+              exporting: t('exporting'),
+              exports: {
+                applications: t('exports.applications'),
+                staffingRequests: t('exports.staffingRequests'),
+                siteAudits: t('exports.siteAudits'),
+                profiles: t('exports.profiles'),
+              },
+            }}
+            exporting={exporting}
+            onExport={(resource, filename) =>
+              downloadAuthenticatedFile(`/admin/export/${resource}`, filename, resource)
+            }
+            onLogout={handleLogout}
+          />
+
+          <div className="min-w-0 flex-1 space-y-6">
+            {/* Top Context Header */}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/60 bg-card/80 px-5 py-4 shadow-sm backdrop-blur-xl">
+              <div>
+                <h1 className="text-lg font-extrabold tracking-tight sm:text-xl">
+                  {tab === 'dashboard'
+                    ? t('tabs.dashboard')
+                    : tab === 'account'
+                      ? locale === 'en'
+                        ? 'Account'
+                        : 'Compte'
+                      : t(`tabs.${tab}` as 'tabs.dashboard')}
+                </h1>
               </div>
-              {searchQuery && (
-                <Button variant="ghost" size="sm" onClick={() => setSearchQuery('')}>
-                  {locale === 'en' ? 'Clear' : 'Effacer'}
+
+              <div className="flex flex-wrap items-center gap-3">
+                {tab !== 'dashboard' && tab !== 'account' && (
+                  <div className="relative min-w-[220px] sm:w-72">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={
+                        locale === 'en'
+                          ? 'Filter by keyword...'
+                          : 'Filtrer par mot-clé...'
+                      }
+                      className="h-9 rounded-xl bg-background/60 pl-9 text-xs"
+                    />
+                  </div>
+                )}
+                {searchQuery && tab !== 'dashboard' && tab !== 'account' && (
+                  <Button variant="ghost" size="sm" onClick={() => setSearchQuery('')}>
+                    {locale === 'en' ? 'Clear' : 'Effacer'}
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void loadAll()}
+                  className="h-9 rounded-xl gap-1.5 text-xs"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">
+                    {locale === 'en' ? 'Refresh' : 'Actualiser'}
+                  </span>
                 </Button>
-              )}
+              </div>
             </div>
-          )}
           {tab === 'dashboard' && dashboard && (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -1061,6 +1105,7 @@ export default function AdminPage() {
             </Card>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
