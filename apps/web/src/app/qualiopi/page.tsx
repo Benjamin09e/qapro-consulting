@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { ArrowDownRight, GraduationCap, ShieldAlert, Sparkles } from 'lucide-react';
+import { GraduationCap, ShieldAlert } from 'lucide-react';
 import {
   QUALIOPI_INDICATORS_SEED,
   QUALIOPI_V10,
@@ -12,8 +12,8 @@ import { FadeIn } from '@/components/MotionPrimitives';
 import {
   IndicatorsExplorer,
   SelfAssessmentWidget,
-  SiteAuditForm,
 } from '@/components/QualiopiClient';
+import { SiteAuditModal } from '@/components/SiteAuditModal';
 
 export const revalidate = 60;
 
@@ -70,13 +70,12 @@ export default async function QualiopiPage() {
               <span>{tCommon('disclaimer')}</span>
             </div>
             <div className="pt-2">
-              <a
-                href="#releve"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition-all hover:brightness-110 active:scale-[0.98]"
-              >
-                {t('reviewTitle')}
-                <ArrowDownRight className="h-4 w-4" />
-              </a>
+              <SiteAuditModal
+                badge={t('reviewBadge')}
+                title={t('reviewTitle')}
+                subtitle={t('reviewSubtitle')}
+                variant="hero"
+              />
             </div>
           </FadeIn>
         </div>
@@ -141,21 +140,14 @@ export default async function QualiopiPage() {
           <SelfAssessmentWidget indicators={indicators} />
         </section>
 
-        {/* Free 48h Site Review */}
-        <section id="releve" className="mx-auto max-w-3xl">
-          <Card className="relative overflow-hidden border-primary/25 bg-gradient-to-b from-primary/[0.03] to-card p-7 sm:p-10">
-            <div className="mb-7 border-b border-border/60 pb-6">
-              <Badge variant="success" className="mb-2.5">
-                <Sparkles className="h-3 w-3" />
-                {t('reviewBadge')}
-              </Badge>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                {t('reviewTitle')}
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">{t('reviewSubtitle')}</p>
-            </div>
-            <SiteAuditForm />
-          </Card>
+        {/* Free 48h Site Review Modal Banner */}
+        <section id="releve" className="mx-auto max-w-7xl">
+          <SiteAuditModal
+            badge={t('reviewBadge')}
+            title={t('reviewTitle')}
+            subtitle={t('reviewSubtitle')}
+            variant="banner"
+          />
         </section>
       </div>
     </div>

@@ -405,7 +405,7 @@ export function SelfAssessmentWidget({
   );
 }
 
-export function SiteAuditForm() {
+export function SiteAuditForm({ onSuccess }: { onSuccess?: () => void } = {}) {
   const t = useTranslations('qualiopi.auditForm');
   const tCommon = useTranslations('common');
   const [turnstileResetKey, setTurnstileResetKey] = React.useState(0);
@@ -429,6 +429,7 @@ export function SiteAuditForm() {
       toast.success(t('successToast'));
       reset();
       setTurnstileResetKey((k) => k + 1);
+      onSuccess?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('errorFallback'));
     }
