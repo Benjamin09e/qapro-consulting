@@ -8,7 +8,7 @@ import { Button, Input } from '@qapro/ui';
 import { API_URL } from '@/lib/api';
 import { TurnstileField } from '@/components/TurnstileField';
 
-export function SpontaneousProfileForm() {
+export function SpontaneousProfileForm({ onSuccess }: { onSuccess?: () => void } = {}) {
   const t = useTranslations('jobs.spontaneousForm');
   const tCommon = useTranslations('common');
   const [selectedSkills, setSelectedSkills] = React.useState<string[]>(['Playwright']);
@@ -52,6 +52,7 @@ export function SpontaneousProfileForm() {
       setSelectedSkills(['Playwright']);
       setTurnstileToken('');
       setTurnstileResetKey((k) => k + 1);
+      onSuccess?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : tCommon('genericError'));
     } finally {

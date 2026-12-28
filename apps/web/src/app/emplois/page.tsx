@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { ArrowDownRight, Briefcase, Sparkles } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import type { JobDTO, PaginatedResponse } from '@qapro/shared';
-import { Badge, Card } from '@qapro/ui';
+import { Badge } from '@qapro/ui';
 import { API_URL } from '@/lib/api';
 import { FadeIn } from '@/components/MotionPrimitives';
 import { JobsExplorer } from '@/components/JobsExplorer';
-import { SpontaneousProfileForm } from '@/components/SpontaneousProfileForm';
+import { SpontaneousProfileModal } from '@/components/SpontaneousProfileModal';
 
 export const revalidate = 60;
 
@@ -53,14 +53,12 @@ export default async function EmploisPage() {
             <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
               {t('subtitle')}
             </p>
-            <div className="mt-7">
-              <a
-                href="#profil-spontane"
-                className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card/80 px-5 py-3 text-sm font-semibold text-foreground shadow-sm backdrop-blur-sm transition-all hover:border-primary/40 hover:bg-muted"
-              >
-                {t('spontaneousTitle')}
-                <ArrowDownRight className="h-4 w-4 text-primary" />
-              </a>
+            <div className="mt-8">
+              <SpontaneousProfileModal
+                title={t('spontaneousTitle')}
+                subtitle={t('spontaneousSubtitle')}
+                variant="hero"
+              />
             </div>
           </FadeIn>
         </div>
@@ -71,21 +69,13 @@ export default async function EmploisPage() {
         <JobsExplorer initialData={initialData} />
       </section>
 
-      {/* Spontaneous Profile */}
-      <section id="profil-spontane" className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <Card className="relative overflow-hidden border-primary/25 bg-gradient-to-b from-primary/[0.03] to-card p-7 sm:p-10">
-          <div className="mb-7 border-b border-border/60 pb-6">
-            <Badge variant="outline" className="mb-2.5">
-              <Sparkles className="h-3 w-3 text-primary" />
-              QA Pro Talent
-            </Badge>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {t('spontaneousTitle')}
-            </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">{t('spontaneousSubtitle')}</p>
-          </div>
-          <SpontaneousProfileForm />
-        </Card>
+      {/* Spontaneous Profile Modal Banner */}
+      <section id="profil-spontane" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SpontaneousProfileModal
+          title={t('spontaneousTitle')}
+          subtitle={t('spontaneousSubtitle')}
+          variant="banner"
+        />
       </section>
     </div>
   );
